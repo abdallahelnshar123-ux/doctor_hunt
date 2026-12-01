@@ -40,5 +40,8 @@ class PatientEntity extends AppUserEntity {
   }
 
   @override
+  PatientEntity copyWithImage(String? newImage) => copyWith(image: newImage);
+
+  @override
   List<Object?> get props => [...super.props, favDoctors, disabled];
 }

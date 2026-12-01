@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 
@@ -17,27 +16,27 @@ class LocationRepository {
     try {
       final isServiceEnabled = await _locationService.isLocationServiceEnabled();
       if (!isServiceEnabled) {
-        return Left(ServerFailure(t.clinicLocation.gpsDisabled));
+        return const Left(ServerFailure('gps_disabled'));
       }
 
       var permission = await _locationService.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await _locationService.requestPermission();
         if (permission == LocationPermission.denied) {
-          return Left(ServerFailure(t.clinicLocation.permissionDenied));
+          return const Left(ServerFailure('location_permission_denied'));
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        return Left(
-          ServerFailure(t.clinicLocation.permissionPermanentlyDenied),
+        return const Left(
+          ServerFailure('location_permission_permanently_denied'),
         );
       }
 
       final position = await _locationService.getCurrentPosition();
       return Right(position);
     } on TimeoutException {
-      return Left(NetworkFailure(t.clinicLocation.offlineWarning));
+      return const Left(NetworkFailure('location_offline_warning'));
     } catch (e) {
       return Left(UnexpectedFailure(e.toString()));
     }

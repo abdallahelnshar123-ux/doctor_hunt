@@ -1,7 +1,9 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/data/models/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/data/repo/specialty_repository.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/presentation/controller/specialties_event.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/presentation/controller/specialties_state.dart';
+import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -35,7 +37,7 @@ class SpecialtiesBloc extends Bloc<SpecialtiesEvent, SpecialtiesState> {
       (failure) => emit(
         state.copyWith(
           status: SpecialtiesStatus.failure,
-          failureMessage: failure.message,
+          failureMessage: failure.toLocalizedMessage(),
         ),
       ),
       (specialties) => emit(
@@ -70,7 +72,7 @@ class SpecialtiesBloc extends Bloc<SpecialtiesEvent, SpecialtiesState> {
         emit(
           state.copyWith(
             status: SpecialtiesStatus.failure,
-            failureMessage: failure.message,
+            failureMessage: failure.toLocalizedMessage(),
           ),
         );
       },
@@ -81,7 +83,8 @@ class SpecialtiesBloc extends Bloc<SpecialtiesEvent, SpecialtiesState> {
           state.copyWith(
             status: SpecialtiesStatus.success,
             specialties: updatedList,
-            actionSuccessMessage: 'Specialty added successfully',
+            actionSuccessMessage:
+                t.features.common.specialties.specialtyAddedSuccessfully,
           ),
         );
       },
@@ -106,7 +109,7 @@ class SpecialtiesBloc extends Bloc<SpecialtiesEvent, SpecialtiesState> {
       (failure) => emit(
         state.copyWith(
           status: SpecialtiesStatus.failure,
-          failureMessage: failure.message,
+          failureMessage: failure.toLocalizedMessage(),
         ),
       ),
       (updatedSpecialty) {
@@ -118,7 +121,8 @@ class SpecialtiesBloc extends Bloc<SpecialtiesEvent, SpecialtiesState> {
           state.copyWith(
             status: SpecialtiesStatus.success,
             specialties: updatedList,
-            actionSuccessMessage: 'Specialty updated successfully',
+            actionSuccessMessage:
+                t.features.common.specialties.specialtyUpdatedSuccessfully,
           ),
         );
       },

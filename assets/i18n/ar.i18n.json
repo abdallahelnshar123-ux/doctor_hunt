@@ -57,7 +57,8 @@
       "confirm": "تأكيد",
       "success": "نجاح",
       "error": "خطأ",
-      "registered_successfully": "تم التسجيل بنجاح، يرجى تسجيل الدخول."
+      "registered_successfully": "تم التسجيل بنجاح، يرجى تسجيل الدخول.",
+      "profile_updated_successfully": "تم تحديث الملف الشخصي بنجاح."
     },
     "validators": {
       "this_field_is_required": "هذا الحقل مطلوب",
@@ -89,13 +90,14 @@
       "failed_to_book_appointment": "فشل حجز الموعد: ${E}",
       "failed_to_update_appointment_status": "فشل تحديث حالة الموعد: ${E}",
       "slot_already_booked": "هذا الموعد محجوز بالفعل. يرجى اختيار موعد آخر.",
-      "cancelled_by_user": "تم الإلغاء بواسطة المستخدم"
-    },
-    "e_codes": {
-      "web_user_interaction_failed": "web-user-interaction-failed",
-      "cancelled": "cancelled",
-      "invalid_credential": "invalid-credential",
-      "email_already_in_use": "email-already-in-use"
+      "cancelled_by_user": "تم الإلغاء بواسطة المستخدم",
+      "photo_permission_required": "إذن الوصول للصور مطلوب لاختيار الصورة",
+      "weak_password": "كلمة المرور ضعيفة جداً. يرجى اختيار كلمة مرور أقوى.",
+      "too_many_requests": "محاولات كثيرة جداً. يرجى المحاولة مرة أخرى لاحقاً.",
+      "permission_denied": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+      "already_exists": "هذا السجل موجود بالفعل.",
+      "review_already_submitted": "لقد قمت بتقييم هذا الموعد مسبقاً.",
+      "appointment_not_completed": "يمكن تقييم المواعيد المكتملة فقط."
     },
     "widgets": {
       "appointment": {
@@ -197,6 +199,10 @@
         "completed": "@:core.widgets.appointment.completed",
         "canceled": "@:core.widgets.appointment.canceled",
         "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound"
+      },
+      "specialties": {
+        "specialty_added_successfully": "تمت إضافة التخصص بنجاح",
+        "specialty_updated_successfully": "تم تحديث التخصص بنجاح"
       }
     },
     "patient": {

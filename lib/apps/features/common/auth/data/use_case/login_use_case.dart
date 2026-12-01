@@ -6,7 +6,6 @@ import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/app_use
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/patient.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/repository/auth_repository.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entity/user/user_roles.dart';
@@ -42,24 +41,26 @@ class LoginUseCase {
     required UserRoles role,
     required Either<Failure, AppUserEntity> result,
   }) async {
-    return await result.fold((l) => Left(l), (r) {
-      if (r.role.name != UserRoles.admin.name) {
-        if (r is PatientEntity && r.disabled) {
-          // Also sign out ideally so no lingering invalid session exists.
-          _repository.logout();
-          return Left(UnauthorizedFailure(t.core.errors.accountDisabled));
-        } else if (r is DoctorEntity && r.disabled) {
-          _repository.logout();
-          return Left(UnauthorizedFailure(t.core.errors.accountDisabled));
+    return await result.fold(
+      (l) async => Left(l),
+      (r) async {
+        if (r.role.name != UserRoles.admin.name) {
+          if (r is PatientEntity && r.disabled) {
+            await _repository.logout();
+            return const Left(UnauthorizedFailure('account_disabled'));
+          } else if (r is DoctorEntity && r.disabled) {
+            await _repository.logout();
+            return const Left(UnauthorizedFailure('account_disabled'));
+          }
         }
-      }
 
-      if (r.role.name == role.name) {
-        return Right(r);
-      } else {
-        _repository.logout();
-        return Left(UnauthorizedFailure(t.core.errors.noAccountAssociated));
-      }
-    });
+        if (r.role.name == role.name) {
+          return Right(r);
+        } else {
+          await _repository.logout();
+          return const Left(UnauthorizedFailure('no_account_associated'));
+        }
+      },
+    );
   }
 }

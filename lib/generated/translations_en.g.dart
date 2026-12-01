@@ -59,7 +59,6 @@ class Translations$core$en {
   late final Translations$core$dialogs$en dialogs = Translations$core$dialogs$en.internal(_root);
   late final Translations$core$validators$en validators = Translations$core$validators$en.internal(_root);
   late final Translations$core$errors$en errors = Translations$core$errors$en.internal(_root);
-  late final Translations$core$eCodes$en eCodes = Translations$core$eCodes$en.internal(_root);
   late final Translations$core$widgets$en widgets = Translations$core$widgets$en.internal(_root);
 }
 
@@ -418,6 +417,11 @@ class Translations$core$dialogs$en {
   ///
   /// ar: 'تم التسجيل بنجاح، يرجى تسجيل الدخول.'
   String get registeredSuccessfully => 'Registered Successfully, Please login.';
+
+  /// en: 'Profile updated successfully.'
+  ///
+  /// ar: 'تم تحديث الملف الشخصي بنجاح.'
+  String get profileUpdatedSuccessfully => 'Profile updated successfully.';
 }
 
 // Path: core.validators
@@ -576,35 +580,41 @@ class Translations$core$errors$en {
   ///
   /// ar: 'تم الإلغاء بواسطة المستخدم'
   String get cancelledByUser => 'Cancelled by user';
-}
 
-// Path: core.eCodes
-class Translations$core$eCodes$en {
-  Translations$core$eCodes$en.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// en: 'web-user-interaction-failed'
+  /// en: 'Photo permission is required to select an image'
   ///
-  /// ar: 'web-user-interaction-failed'
-  String get webUserInteractionFailed => 'web-user-interaction-failed';
+  /// ar: 'إذن الوصول للصور مطلوب لاختيار الصورة'
+  String get photoPermissionRequired => 'Photo permission is required to select an image';
 
-  /// en: 'cancelled'
+  /// en: 'Password is too weak. Please choose a stronger password.'
   ///
-  /// ar: 'cancelled'
-  String get cancelled => 'cancelled';
+  /// ar: 'كلمة المرور ضعيفة جداً. يرجى اختيار كلمة مرور أقوى.'
+  String get weakPassword => 'Password is too weak. Please choose a stronger password.';
 
-  /// en: 'invalid-credential'
+  /// en: 'Too many attempts. Please try again later.'
   ///
-  /// ar: 'invalid-credential'
-  String get invalidCredential => 'invalid-credential';
+  /// ar: 'محاولات كثيرة جداً. يرجى المحاولة مرة أخرى لاحقاً.'
+  String get tooManyRequests => 'Too many attempts. Please try again later.';
 
-  /// en: 'email-already-in-use'
+  /// en: 'You do not have permission to perform this action.'
   ///
-  /// ar: 'email-already-in-use'
-  String get emailAlreadyInUse => 'email-already-in-use';
+  /// ar: 'ليس لديك صلاحية لتنفيذ هذا الإجراء.'
+  String get permissionDenied => 'You do not have permission to perform this action.';
+
+  /// en: 'This record already exists.'
+  ///
+  /// ar: 'هذا السجل موجود بالفعل.'
+  String get alreadyExists => 'This record already exists.';
+
+  /// en: 'You have already reviewed this appointment.'
+  ///
+  /// ar: 'لقد قمت بتقييم هذا الموعد مسبقاً.'
+  String get reviewAlreadySubmitted => 'You have already reviewed this appointment.';
+
+  /// en: 'Only completed appointments can be reviewed.'
+  ///
+  /// ar: 'يمكن تقييم المواعيد المكتملة فقط.'
+  String get appointmentNotCompleted => 'Only completed appointments can be reviewed.';
 }
 
 // Path: core.widgets
@@ -631,6 +641,7 @@ class Translations$features$common$en {
   late final Translations$features$common$chooseRole$en chooseRole = Translations$features$common$chooseRole$en.internal(_root);
   late final Translations$features$common$appointmentsManagement$en appointmentsManagement =
       Translations$features$common$appointmentsManagement$en.internal(_root);
+  late final Translations$features$common$specialties$en specialties = Translations$features$common$specialties$en.internal(_root);
 }
 
 // Path: features.patient
@@ -1004,6 +1015,25 @@ class Translations$features$common$appointmentsManagement$en {
   ///
   /// ar: 'لا توجد مواعيد'
   String get noAppointmentsFound => _root.core.widgets.appointment.noAppointmentsFound;
+}
+
+// Path: features.common.specialties
+class Translations$features$common$specialties$en {
+  Translations$features$common$specialties$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Specialty added successfully'
+  ///
+  /// ar: 'تمت إضافة التخصص بنجاح'
+  String get specialtyAddedSuccessfully => 'Specialty added successfully';
+
+  /// en: 'Specialty updated successfully'
+  ///
+  /// ar: 'تم تحديث التخصص بنجاح'
+  String get specialtyUpdatedSuccessfully => 'Specialty updated successfully';
 }
 
 // Path: features.patient.mainScreen

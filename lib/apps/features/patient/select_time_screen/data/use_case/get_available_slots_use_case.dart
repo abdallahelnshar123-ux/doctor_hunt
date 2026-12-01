@@ -35,32 +35,30 @@ class GetAvailableSlotsUseCase {
       const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
     );
 
-    // 1. Fetch booked appointments for the next 7 days
-    final result = await _appointmentRepository.getBookedAppointmentsInRange(
+    // 1. Fetch booked slot times for the next 7 days
+    final result = await _appointmentRepository.getBookedSlotTimesInRange(
       doctorId: doctorId,
       startDate: startOfDate,
       endDate: endDate,
     );
 
     // 2. Map either failure or success
-    return result.map((appointments) {
+    return result.map((bookedDateTimes) {
       final List<DailyAvailability> weeklyAvailability = [];
 
       for (int i = 0; i < 7; i++) {
         final currentDate = startOfDate.add(Duration(days: i));
 
-        // Filter appointments that match the currentDate
-        final appointmentsForCurrentDate = appointments.where((appt) {
-          final localSessionTime = appt.sessionTime.toLocal();
-          return localSessionTime.year == currentDate.year &&
-              localSessionTime.month == currentDate.month &&
-              localSessionTime.day == currentDate.day;
-        }).toList();
-
-        // Extract times from appointments to construct DateTime objects
-        final bookedTimes = appointmentsForCurrentDate.map((appt) {
-          return appt.sessionTime.toLocal();
-        }).toList();
+        // Filter slot times that match the currentDate
+        final bookedTimes = bookedDateTimes
+            .map((dt) => dt.toLocal())
+            .where(
+              (localSessionTime) =>
+                  localSessionTime.year == currentDate.year &&
+                  localSessionTime.month == currentDate.month &&
+                  localSessionTime.day == currentDate.day,
+            )
+            .toList();
 
         // 3. Generate slots considering the booked times for this specific day
         final slots = _generateDoctorSlotsUseCase(

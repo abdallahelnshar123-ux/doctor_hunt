@@ -4,10 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctor_hunt/apps/core/constants/firestore_constants.dart';
 import 'package:doctor_hunt/apps/core/data/models/doctor/doctor_availability_dto.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
+import 'package:doctor_hunt/apps/core/exceptions/firebase_exception_mapper.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/dto/user/doctor_dto.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/user_roles.dart';
 import 'package:doctor_hunt/apps/features/doctor/data/data_source/remote/doctor_remote_data_source.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:injectable/injectable.dart';
@@ -25,7 +25,7 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
           fromFirestore: (snapshot, options) {
             final data = snapshot.data();
             if (data == null) {
-              throw ServerException(message: t.core.errors.someThingWentWrong);
+              throw const ServerException(message: 'server_error');
             }
             final map = Map<String, dynamic>.from(data);
             if (!map.containsKey(FirestoreConstants.id) ||
@@ -55,40 +55,20 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
 
       final auth = FirebaseAuth.instanceFor(app: secondaryApp);
 
-      final userCredential = await auth.createUserWithEmailAndPassword(
+      final credential = await auth.createUserWithEmailAndPassword(
         email: doctor.email,
         password: password,
       );
 
-      final uid = userCredential.user?.uid;
-      if (uid == null) {
-        throw ServerException(message: t.core.errors.serverError);
-      }
+      final uid = credential.user!.uid;
 
-      final newDoctor = DoctorDto(
-        id: uid,
-        email: doctor.email,
-        name: doctor.name,
-        provider: doctor.provider,
-        image: doctor.image,
-        phone: doctor.phone,
-        specialty: doctor.specialty,
-        active: doctor.active,
-        disabled: doctor.disabled,
-        consultationFee: doctor.consultationFee,
-        rating: doctor.rating,
-        availability: doctor.availability,
-        latitude: doctor.latitude,
-        longitude: doctor.longitude,
-        clinicAddress: doctor.clinicAddress,
-        bio: doctor.bio,
-      );
+      final completeDoctor = doctor.copyWith(id: uid);
 
       try {
-        await _getUsersCollection().doc(uid).set(newDoctor);
-      } catch (firestoreError) {
+        await _getUsersCollection().doc(uid).set(completeDoctor);
+      } catch (_) {
         try {
-          await userCredential.user?.delete();
+          await credential.user?.delete();
         } catch (_) {}
         rethrow;
       }
@@ -97,16 +77,11 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
         await auth.signOut();
       } catch (_) {}
     } on FirebaseAuthException catch (e) {
-      if (e.code == t.core.eCodes.emailAlreadyInUse) {
-        throw ServerException(
-          message: t.core.errors.emailAddressAlreadyInUseByAnotherAccount,
-        );
-      }
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toAuthAppException();
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
       if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
@@ -128,12 +103,13 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
         return data;
       }
 
-      throw ServerException(message: t.core.errors.someThingWentWrong);
+      throw const NotFoundException();
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }
@@ -145,16 +121,12 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList())
         .handleError((error) {
-          switch (error) {
-            case FirebaseException _:
-              throw ServerException(
-                message: error.message ?? t.core.errors.serverError,
-              );
-            case SocketException _:
-              throw NetworkException(message: t.core.errors.noInternet);
-            default:
-              throw UnexpectedException(message: error.toString());
+          if (error is FirebaseException) {
+            throw error.toFirestoreAppException();
+          } else if (error is SocketException) {
+            throw const NetworkException(message: 'no_internet');
           }
+          throw UnexpectedException(message: error.toString());
         });
   }
 
@@ -171,16 +143,12 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
               .toList(),
         )
         .handleError((error) {
-          switch (error) {
-            case FirebaseException _:
-              throw ServerException(
-                message: error.message ?? t.core.errors.serverError,
-              );
-            case SocketException _:
-              throw NetworkException(message: t.core.errors.noInternet);
-            default:
-              throw UnexpectedException(message: error.toString());
+          if (error is FirebaseException) {
+            throw error.toFirestoreAppException();
+          } else if (error is SocketException) {
+            throw const NetworkException(message: 'no_internet');
           }
+          throw UnexpectedException(message: error.toString());
         });
   }
 
@@ -195,10 +163,11 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
           .doc(doctorId)
           .update({FirestoreConstants.active: active});
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }
@@ -214,10 +183,11 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
           .doc(doctorId)
           .update({FirestoreConstants.disabled: disabled});
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }
@@ -227,10 +197,11 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
     try {
       await _getUsersCollection().doc(doctor.id).set(doctor);
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }
@@ -248,23 +219,11 @@ class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
             FirestoreConstants.availability: availability.toFireStore(),
           });
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw UnexpectedException(message: e.toString());
-    }
-  }
-
-  @override
-  Future<void> deleteDoctor({required String doctorId}) async {
-    try {
-      await _getUsersCollection().doc(doctorId).delete();
-    } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? t.core.errors.serverError);
-    } on SocketException {
-      throw NetworkException(message: t.core.errors.noInternet);
-    } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }

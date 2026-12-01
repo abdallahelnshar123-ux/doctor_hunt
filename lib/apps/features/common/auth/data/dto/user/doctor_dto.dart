@@ -125,6 +125,44 @@ class DoctorDto extends AppUserDto {
     };
   }
 
+  DoctorDto copyWith({
+    String? id,
+    String? email,
+    String? name,
+    UserAuthProvider? provider,
+    String? image,
+    String? phone,
+    SpecialtyModel? specialty,
+    bool? active,
+    bool? disabled,
+    double? consultationFee,
+    Rating? rating,
+    DoctorAvailability? availability,
+    double? latitude,
+    double? longitude,
+    String? clinicAddress,
+    String? bio,
+  }) {
+    return DoctorDto(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      name: name ?? this.name,
+      provider: provider ?? this.provider,
+      image: image ?? this.image,
+      phone: phone ?? this.phone,
+      specialty: specialty ?? this.specialty,
+      active: active ?? this.active,
+      disabled: disabled ?? this.disabled,
+      consultationFee: consultationFee ?? this.consultationFee,
+      rating: rating ?? this.rating,
+      availability: availability ?? this.availability,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      clinicAddress: clinicAddress ?? this.clinicAddress,
+      bio: bio ?? this.bio,
+    );
+  }
+
   Map<String, dynamic> _ratingToJson(Rating rating) {
     return RatingDto(
       rating: rating.rating,

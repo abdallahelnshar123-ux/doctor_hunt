@@ -1,14 +1,13 @@
 import 'package:dartz/dartz.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/mappers/appointment_mapper.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/service/appointment_firestore_service.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/service/review_batch_firestore_service.dart';
+import 'package:doctor_hunt/apps/core/data/models/doctor/review.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/core/mapper/exception_mapper.dart';
-import 'package:doctor_hunt/apps/features/common/auth/data/dto/user/doctor_dto.dart';
-import 'package:doctor_hunt/apps/features/common/auth/data/mappers/user_mapper.dart';
-import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
-import 'package:doctor_hunt/apps/core/data/appointment/mappers/appointment_mapper.dart';
-import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
-import 'package:doctor_hunt/apps/core/data/appointment/service/review_batch_firestore_service.dart';
+import 'package:doctor_hunt/apps/core/mapper/review_dto_mapper.dart';
 import 'package:injectable/injectable.dart';
 
 @injectable
@@ -36,6 +35,26 @@ class AppointmentRepository {
           .toList();
 
       return Right(appointments);
+    } on AppException catch (e) {
+      return Left(e.toFailure());
+    } catch (e) {
+      return Left(UnexpectedFailure(e.toString()));
+    }
+  }
+
+  Future<Either<Failure, List<DateTime>>> getBookedSlotTimesInRange({
+    required String doctorId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final bookedTimes = await _firestoreService.getBookedSlotTimesInRange(
+        doctorId: doctorId,
+        startDate: startDate,
+        endDate: endDate,
+      );
+
+      return Right(bookedTimes);
     } on AppException catch (e) {
       return Left(e.toFailure());
     } catch (e) {
@@ -89,13 +108,15 @@ class AppointmentRepository {
   }
 
   Future<Either<Failure, Unit>> addReviewAndUpdateDoctor({
-    required DoctorEntity updatedDoctor,
-    required Appointment updatedAppointment,
+    required String appointmentId,
+    required String doctorId,
+    required Review review,
   }) async {
     try {
       await _reviewBatchService.addReviewAndUpdateAppointment(
-        updatedDoctorDto: updatedDoctor.toDto() as DoctorDto,
-        updatedAppointmentDto: updatedAppointment.toAppointmentDto(),
+        appointmentId: appointmentId,
+        doctorId: doctorId,
+        reviewDto: review.toDto(),
       );
       return const Right(unit);
     } on AppException catch (e) {

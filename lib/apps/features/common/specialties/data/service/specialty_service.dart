@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctor_hunt/apps/core/constants/firestore_constants.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
+import 'package:doctor_hunt/apps/core/exceptions/firebase_exception_mapper.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/data/models/specialty_model.dart';
 import 'package:injectable/injectable.dart';
 
@@ -25,25 +28,38 @@ class SpecialtyService {
           .map((doc) => SpecialtyModel.fromFirestore(doc))
           .toList();
     } on FirebaseException catch (e) {
-      throw ServerException(
-        message: e.message ?? 'Failed to fetch specialties',
-      );
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(message: e.toString());
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 
+  String _generateSlug(String input) {
+    final slug = input
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    if (slug.isEmpty) {
+      return 'specialty_${DateTime.now().millisecondsSinceEpoch}';
+    }
+    return slug;
+  }
+
   /// Adds a new specialty to Firestore.
-  /// Generates the document ID based on lowercase English name.
+  /// Generates a safe document ID slug based on the English name.
   Future<SpecialtyModel> addSpecialty({
     required String en,
     required String ar,
   }) async {
     try {
-      final id = en.trim().toLowerCase();
+      final id = _generateSlug(en);
       final docSnapshot = await _collection.doc(id).get();
       if (docSnapshot.exists) {
-        throw const ServerException(message: 'Specialty already exists');
+        throw const AlreadyExistsException();
       }
 
       final querySnapshot = await _collection
@@ -51,7 +67,7 @@ class SpecialtyService {
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        throw const ServerException(message: 'Specialty already exists');
+        throw const AlreadyExistsException();
       }
 
       final now = DateTime.now();
@@ -68,9 +84,12 @@ class SpecialtyService {
     } on AppException {
       rethrow;
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? 'Failed to add specialty');
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(message: e.toString());
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 
@@ -89,9 +108,12 @@ class SpecialtyService {
 
       return updated;
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? 'Failed to update specialty');
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(message: e.toString());
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 }

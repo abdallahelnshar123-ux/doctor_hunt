@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/repo/appointment_repository.dart';
 import 'package:doctor_hunt/apps/core/data/session/user_session_manager.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/user_roles.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
@@ -50,10 +51,12 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
     await emit.forEach<Either<Failure, List<Appointment>>>(
       appointmentsStream,
       onData: (result) => result.fold(
-        (failure) => AppointmentsError(failure.message),
+        (failure) => AppointmentsError(failure.toLocalizedMessage()),
         (appointments) => AppointmentsSuccess(appointments),
       ),
-      onError: (error, stackTrace) => AppointmentsError(error.toString()),
+      onError: (error, stackTrace) => AppointmentsError(
+        UnexpectedFailure(error.toString()).toLocalizedMessage(),
+      ),
     );
   }
 }

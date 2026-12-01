@@ -49,10 +49,6 @@ class RatingDto extends Equatable {
       FirestoreConstants.rating: rating,
       FirestoreConstants.reviewsCount: reviewsCount,
       FirestoreConstants.totalRatingSum: totalRatingSum,
-      if (reviews.isNotEmpty)
-        FirestoreConstants.reviews: reviews
-            .map((e) => e.toFireStore())
-            .toList(),
     };
   }
 

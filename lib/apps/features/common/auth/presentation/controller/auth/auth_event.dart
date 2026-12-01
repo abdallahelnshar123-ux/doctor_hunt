@@ -32,6 +32,8 @@ class ContinueWithGoogleRequested extends AuthEvent {}
 
 class LogoutRequested extends AuthEvent {}
 
+class SessionClearedRequested extends AuthEvent {}
+
 class ResetPasswordRequested extends AuthEvent {
   final String email;
 

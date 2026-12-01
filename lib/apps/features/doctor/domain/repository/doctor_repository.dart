@@ -30,12 +30,12 @@ abstract class DoctorRepository {
     required bool disabled,
   });
 
-  Future<Either<Failure, Unit>> updateDoctorDetails({
+  Future<Either<Failure, DoctorEntity>> updateDoctorDetails({
     required DoctorEntity doctor,
     File? image,
   });
 
-  Future<Either<Failure, Unit>> updateDoctorProfile({
+  Future<Either<Failure, DoctorEntity>> updateDoctorProfile({
     required DoctorEntity doctor,
     File? image,
   });
@@ -44,6 +44,4 @@ abstract class DoctorRepository {
     required String doctorId,
     required DoctorAvailability availability,
   });
-
-  Future<Either<Failure, Unit>> deleteDoctor({required String doctorId});
 }

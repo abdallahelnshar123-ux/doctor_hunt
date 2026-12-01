@@ -135,18 +135,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1021.DoctorRemoteDataSource>(
       () => _i34.DoctorRemoteDataSourceImpl(gh<_i974.FirebaseFirestore>()),
     );
-    gh.lazySingleton<_i377.AuthRemoteDataSource>(
-      () => _i1015.AuthRemoteDataSourceImpl(
-        gh<_i59.FirebaseAuth>(),
-        gh<_i116.GoogleSignIn>(),
-        gh<_i974.FirebaseFirestore>(),
-      ),
-    );
     gh.factory<_i619.ClinicLocationPickerBloc>(
       () => _i619.ClinicLocationPickerBloc(gh<_i16.LocationRepository>()),
-    );
-    gh.lazySingleton<_i747.AuthRepository>(
-      () => _i953.AuthRepositoryImpl(gh<_i377.AuthRemoteDataSource>()),
     );
     gh.factory<_i550.AppointmentFirestoreService>(
       () => _i550.AppointmentFirestoreService(gh<_i974.FirebaseFirestore>()),
@@ -187,39 +177,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i486.PatientDoctorsBloc>(
       () => _i486.PatientDoctorsBloc(gh<_i849.DoctorRepository>()),
     );
+    gh.lazySingleton<_i377.AuthRemoteDataSource>(
+      () => _i1015.AuthRemoteDataSourceImpl(
+        gh<_i59.FirebaseAuth>(),
+        gh<_i116.GoogleSignIn>(),
+        gh<_i749.UserFirestoreService>(),
+      ),
+    );
     gh.lazySingleton<_i218.AdminPatientsRepository>(
       () => _i218.AdminPatientsRepository(
         gh<_i43.AdminPatientsRemoteDataSource>(),
       ),
     );
-    gh.lazySingleton<_i583.UserSessionManager>(
-      () => _i583.UserSessionManager(gh<_i708.UserPrefs>()),
-      dispose: (i) => i.dispose(),
-    );
-    gh.factory<_i1037.DoctorAvailabilityBloc>(
-      () => _i1037.DoctorAvailabilityBloc(
-        gh<_i849.DoctorRepository>(),
-        gh<_i583.UserSessionManager>(),
-      ),
-    );
-    gh.factory<_i601.DoctorOnboardingBloc>(
-      () => _i601.DoctorOnboardingBloc(
-        gh<_i849.DoctorRepository>(),
-        gh<_i583.UserSessionManager>(),
-      ),
-    );
     gh.lazySingleton<_i195.SpecialtyRepository>(
       () => _i195.SpecialtyRepository(gh<_i596.SpecialtyService>()),
     );
-    gh.factory<_i594.LoginUseCase>(
-      () => _i594.LoginUseCase(gh<_i747.AuthRepository>()),
-    );
-    gh.lazySingleton<_i985.UserBloc>(
-      () => _i985.UserBloc(
-        gh<_i747.AuthRepository>(),
-        gh<_i583.UserSessionManager>(),
-        gh<_i1046.UserRepository>(),
+    gh.lazySingleton<_i583.UserSessionManager>(
+      () => _i583.UserSessionManager(
+        gh<_i708.UserPrefs>(),
+        gh<_i59.FirebaseAuth>(),
+        gh<_i749.UserFirestoreService>(),
       ),
+      dispose: (i) => i.dispose(),
     );
     gh.factory<_i148.AppointmentRepository>(
       () => _i148.AppointmentRepository(
@@ -233,11 +212,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i101.AdminPatientsBloc>(
       () => _i101.AdminPatientsBloc(gh<_i218.AdminPatientsRepository>()),
     );
-    gh.lazySingleton<_i734.AppointmentActionBloc>(
-      () => _i734.AppointmentActionBloc(
-        gh<_i148.AppointmentRepository>(),
-        gh<_i849.DoctorRepository>(),
-      ),
+    gh.lazySingleton<_i747.AuthRepository>(
+      () => _i953.AuthRepositoryImpl(gh<_i377.AuthRemoteDataSource>()),
     );
     gh.factory<_i921.GetAvailableSlotsUseCase>(
       () => _i921.GetAvailableSlotsUseCase(
@@ -245,12 +221,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i485.GenerateDoctorSlotsUseCase>(),
       ),
     );
-    gh.lazySingleton<_i613.AuthBloc>(
-      () => _i613.AuthBloc(
-        gh<_i747.AuthRepository>(),
-        gh<_i594.LoginUseCase>(),
-        gh<_i583.UserSessionManager>(),
-      ),
+    gh.lazySingleton<_i734.AppointmentActionBloc>(
+      () => _i734.AppointmentActionBloc(gh<_i148.AppointmentRepository>()),
     );
     gh.factory<_i778.AppointmentsBloc>(
       () => _i778.AppointmentsBloc(
@@ -267,10 +239,39 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i642.SpecialtiesBloc>(
       () => _i642.SpecialtiesBloc(gh<_i195.SpecialtyRepository>()),
     );
+    gh.factory<_i1037.DoctorAvailabilityBloc>(
+      () => _i1037.DoctorAvailabilityBloc(
+        gh<_i849.DoctorRepository>(),
+        gh<_i583.UserSessionManager>(),
+      ),
+    );
+    gh.factory<_i601.DoctorOnboardingBloc>(
+      () => _i601.DoctorOnboardingBloc(
+        gh<_i849.DoctorRepository>(),
+        gh<_i583.UserSessionManager>(),
+      ),
+    );
+    gh.factory<_i594.LoginUseCase>(
+      () => _i594.LoginUseCase(gh<_i747.AuthRepository>()),
+    );
+    gh.lazySingleton<_i985.UserBloc>(
+      () => _i985.UserBloc(
+        gh<_i747.AuthRepository>(),
+        gh<_i583.UserSessionManager>(),
+        gh<_i1046.UserRepository>(),
+      ),
+    );
     gh.factory<_i137.SelectTimeBloc>(
       () => _i137.SelectTimeBloc(
         gh<_i921.GetAvailableSlotsUseCase>(),
         gh<_i148.AppointmentRepository>(),
+        gh<_i583.UserSessionManager>(),
+      ),
+    );
+    gh.lazySingleton<_i613.AuthBloc>(
+      () => _i613.AuthBloc(
+        gh<_i747.AuthRepository>(),
+        gh<_i594.LoginUseCase>(),
         gh<_i583.UserSessionManager>(),
       ),
     );

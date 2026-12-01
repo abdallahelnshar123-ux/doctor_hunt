@@ -8,6 +8,7 @@ import '../../../../features/common/auth/domain/entity/user/app_user.dart';
 import '../../../../features/common/auth/domain/entity/user/patient.dart';
 import '../../../../features/common/auth/domain/repository/auth_repository.dart';
 import '../../../data/session/user_session_manager.dart';
+import '../../../extensions/failure_extension.dart';
 import 'user_event.dart';
 import 'user_state.dart';
 
@@ -79,7 +80,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     result.fold(
       (failure) {
         // Rollback state and set error on failure
-        emit(UserDataState(user: previousUser, favoriteError: failure.message));
+        emit(UserDataState(user: previousUser, favoriteError: failure.toLocalizedMessage()));
         _userSessionManager.updateUser(previousUser);
       },
       (serverUser) {
@@ -92,7 +93,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     UpdateUserProfileEvent event,
     Emitter<UserState> emit,
   ) async {
-    emit(UserLoadingState(user: state.user));
+    emit(UserDetailsUpdateLoadingState(user: state.user));
 
     final result = await _userRepository.updateUserProfile(
       user: event.user,
@@ -101,10 +102,14 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
     result.fold(
       (failure) {
-        emit(UserErrorState(user: state.user, message: failure.message));
+        emit(UserDetailsUpdateErrorState(
+          user: state.user,
+          message: failure.toLocalizedMessage(),
+        ));
       },
       (updatedUser) {
         _userSessionManager.updateUser(updatedUser);
+        emit(UserDetailsUpdateSuccessState(user: updatedUser));
         emit(UserDataState(user: updatedUser));
       },
     );

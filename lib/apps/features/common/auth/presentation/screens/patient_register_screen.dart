@@ -37,14 +37,12 @@ class PatientRegisterScreen extends StatelessWidget {
           );
         }
         if (state is ContinueWithGoogleErrorState) {
-          if (state.message != t.core.errors.cancelledByUser) {
-            DialogUtils.showMessage(
-              posActionText: t.core.dialogs.ok,
-              title: t.core.dialogs.error,
-              context: context,
-              message: state.message,
-            );
-          }
+          DialogUtils.showMessage(
+            posActionText: t.core.dialogs.ok,
+            title: t.core.dialogs.error,
+            context: context,
+            message: state.message,
+          );
         }
       },
       builder: (context, state) {

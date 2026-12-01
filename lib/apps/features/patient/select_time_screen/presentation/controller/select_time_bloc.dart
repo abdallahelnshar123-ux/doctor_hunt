@@ -1,4 +1,5 @@
 import 'package:doctor_hunt/apps/core/data/appointment/repo/appointment_repository.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,7 +40,7 @@ class SelectTimeBloc extends Bloc<SelectTimeEvent, SelectTimeState> {
     );
 
     result.fold(
-      (failure) => emit(SelectTimeError(failure.message)),
+      (failure) => emit(SelectTimeError(failure.toLocalizedMessage())),
       (weeklyAvailability) => emit(SelectTimeLoaded(weeklyAvailability)),
     );
   }
@@ -80,7 +81,7 @@ class SelectTimeBloc extends Bloc<SelectTimeEvent, SelectTimeState> {
             if (failure is SlotAlreadyBookedFailure) {
               shouldRemoveSlot = true;
             }
-            emit(BookAppointmentError(failure.message));
+            emit(BookAppointmentError(failure.toLocalizedMessage()));
           },
           (_) {
             shouldRemoveSlot = true;

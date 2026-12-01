@@ -15,7 +15,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common/auth/domain/entity/user/app_user.dart';
 import '../../../../common/auth/presentation/controller/auth/auth_bloc.dart';
 import '../../../../common/auth/presentation/controller/auth/auth_event.dart';
-import '../../../../common/auth/presentation/controller/auth/auth_state.dart';
 
 part '../widget/account_settings_widget.dart';
 part '../widget/more_option_widget.dart';
@@ -29,65 +28,47 @@ class SettingsTab extends StatelessWidget {
     final user = context.select<UserBloc, AppUserEntity?>(
       (bloc) => bloc.currentUser,
     );
-    return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) =>
-          current is LogoutLoadingState || current is LogoutErrorState,
-
-      listener: (context, state) {
-        if (state is LogoutLoadingState) {
-          DialogUtils.showLoading(context: context);
-        } else if (state is LogoutErrorState) {
-          DialogUtils.hideLoading(context: context);
-          DialogUtils.showMessage(
-            posActionText: t.core.dialogs.ok,
-            title: t.core.dialogs.error,
-            context: context,
-            message: state.message,
-          );
-        }
-      },
-      child: AppScaffold(
-        bottomSafeArea: false,
-        body: Column(
-          children: [
-            AppBar(title: Text(t.features.patient.settingsTab.title)),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.all(20),
-                children: [
-                  BasicUserCard(
-                    onTap: () {
-                      if (user == null) return;
-                      PatientProfileRoute(user).push(context);
-                    },
-                  ),
-                  SizedBox(height: 15),
-                  AccountSettingsWidget(),
-                  SizedBox(height: 15),
-                  MoreOptionWidget(),
-                  SizedBox(height: 40),
-                  CustomNegativeButton(
-                    icon: Icon(Icons.logout),
-                    text: t.features.patient.settingsTab.logout,
-                    onPressed: () {
-                      DialogUtils.showMessage(
-                        context: context,
-                        message:
-                            t.features.patient.settingsTab.logoutConfirmation,
-                        title: t.features.patient.settingsTab.logout,
-                        posActionText: t.core.dialogs.ok,
-                        posAction: () {
-                          context.read<AuthBloc>().add(LogoutRequested());
-                        },
-                        negActionText: t.core.dialogs.cancel,
-                      );
-                    },
-                  ),
-                ],
-              ),
+    return AppScaffold(
+      bottomSafeArea: false,
+      body: Column(
+        children: [
+          AppBar(title: Text(t.features.patient.settingsTab.title)),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.all(20),
+              children: [
+                BasicUserCard(
+                  onTap: () {
+                    if (user == null) return;
+                    PatientProfileRoute(user).push(context);
+                  },
+                ),
+                SizedBox(height: 15),
+                AccountSettingsWidget(),
+                SizedBox(height: 15),
+                MoreOptionWidget(),
+                SizedBox(height: 40),
+                CustomNegativeButton(
+                  icon: Icon(Icons.logout),
+                  text: t.features.patient.settingsTab.logout,
+                  onPressed: () {
+                    DialogUtils.showMessage(
+                      context: context,
+                      message:
+                          t.features.patient.settingsTab.logoutConfirmation,
+                      title: t.features.patient.settingsTab.logout,
+                      posActionText: t.core.dialogs.ok,
+                      posAction: () {
+                        context.read<AuthBloc>().add(LogoutRequested());
+                      },
+                      negActionText: t.core.dialogs.cancel,
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

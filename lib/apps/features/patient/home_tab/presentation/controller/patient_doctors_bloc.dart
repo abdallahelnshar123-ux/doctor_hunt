@@ -1,3 +1,5 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
 import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
@@ -38,7 +40,7 @@ class PatientDoctorsBloc
     await emit.forEach(
       _doctorRepository.getDoctors(),
       onData: (result) => result.fold(
-        (failure) => PatientDoctorsError(failure.message),
+        (failure) => PatientDoctorsError(failure.toLocalizedMessage()),
         (doctorsList) {
           final topRated = List<DoctorEntity>.from(doctorsList)
             ..sort((a, b) => b.rating.rating.compareTo(a.rating.rating));
@@ -49,7 +51,9 @@ class PatientDoctorsBloc
           );
         },
       ),
-      onError: (error, stackTrace) => PatientDoctorsError(error.toString()),
+      onError: (error, stackTrace) => PatientDoctorsError(
+        UnexpectedFailure(error.toString()).toLocalizedMessage(),
+      ),
     );
   }
 

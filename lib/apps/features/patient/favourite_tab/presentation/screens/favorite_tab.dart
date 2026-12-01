@@ -39,27 +39,51 @@ class FavoriteTab extends HookWidget {
       );
       return null;
     }, const []);
-    return BlocListener<UserBloc, UserState>(
-      listenWhen: (previous, current) {
-        final previousPatient = previous.user is PatientEntity
-            ? previous.user as PatientEntity
-            : null;
-        final currentPatient = current.user is PatientEntity
-            ? current.user as PatientEntity
-            : null;
-        final prevFavs = previousPatient?.favDoctors ?? [];
-        final currFavs = currentPatient?.favDoctors ?? [];
-        return prevFavs != currFavs;
-      },
-      listener: (context, state) {
-        final patient = state.user is PatientEntity
-            ? state.user as PatientEntity
-            : null;
-        final newFavIds = patient?.favDoctors ?? [];
-        context.read<FavouriteDoctorsBloc>().add(
-          UpdateFavoriteIdsEvent(newFavIds),
-        );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<PatientDoctorsBloc, PatientDoctorsState>(
+          listenWhen: (previous, current) => current is PatientDoctorsSuccess,
+          listener: (context, state) {
+            if (state is PatientDoctorsSuccess) {
+              final user = context.read<UserBloc>().state.user;
+              final favIds =
+                  user is PatientEntity ? user.favDoctors : <String>[];
+              context.read<FavouriteDoctorsBloc>().add(
+                LoadFavoritesEvent(
+                  allDoctors: state.doctors,
+                  favoriteDoctorIds: favIds,
+                ),
+              );
+            }
+          },
+        ),
+        BlocListener<UserBloc, UserState>(
+          listenWhen: (previous, current) {
+            final previousPatient = previous.user is PatientEntity
+                ? previous.user as PatientEntity
+                : null;
+            final currentPatient = current.user is PatientEntity
+                ? current.user as PatientEntity
+                : null;
+            final prevFavs = previousPatient?.favDoctors ?? [];
+            final currFavs = currentPatient?.favDoctors ?? [];
+            return prevFavs != currFavs;
+          },
+          listener: (context, state) {
+            final patient = state.user is PatientEntity
+                ? state.user as PatientEntity
+                : null;
+            final newFavIds = patient?.favDoctors ?? [];
+            final doctorsState = context.read<PatientDoctorsBloc>().state;
+            final doctors = doctorsState is PatientDoctorsSuccess
+                ? doctorsState.doctors
+                : null;
+            context.read<FavouriteDoctorsBloc>().add(
+              UpdateFavoriteIdsEvent(newFavIds, allDoctors: doctors),
+            );
+          },
+        ),
+      ],
       child: AppScaffold(
         bottomSafeArea: false,
         body: Column(

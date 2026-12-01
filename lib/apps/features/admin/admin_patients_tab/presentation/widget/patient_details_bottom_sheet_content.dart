@@ -1,4 +1,4 @@
-part of '../presentation/screens/admin_patients_tab.dart';
+part of '../screens/admin_patients_tab.dart';
 
 class _PatientDetailsBottomSheetContent extends HookWidget {
   const _PatientDetailsBottomSheetContent({
@@ -33,12 +33,7 @@ class _PatientDetailsBottomSheetContent extends HookWidget {
         }
       },
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 20.0,
-          right: 20.0,
-          top: 20.0,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 40.0,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 50),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -46,6 +41,7 @@ class _PatientDetailsBottomSheetContent extends HookWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
+                border: BoxBorder.all(color: AppColors.brandPrimary),
                 shape: BoxShape.circle,
                 image: DecorationImage(
                   image: patient.image != null
@@ -55,9 +51,9 @@ class _PatientDetailsBottomSheetContent extends HookWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             Text(patient.email, style: context.regular14.textSecondary.rubik),
-            const SizedBox(height: 30),
+            const SizedBox(height: 40),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(

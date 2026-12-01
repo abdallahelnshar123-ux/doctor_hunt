@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/apps/core/data/appointment/repo/appointment_repository.dart';
 import 'package:doctor_hunt/apps/core/data/session/user_session_manager.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -67,8 +68,12 @@ class DoctorScheduleBloc
     );
 
     result.fold(
-      (failure) =>
-          emit(state.copyWith(isLoading: false, errorMessage: failure.message)),
+      (failure) => emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: failure.toLocalizedMessage(),
+        ),
+      ),
       (appointments) {
         appointments.sort((a, b) => a.sessionTime.compareTo(b.sessionTime));
         emit(state.copyWith(isLoading: false, appointments: appointments));

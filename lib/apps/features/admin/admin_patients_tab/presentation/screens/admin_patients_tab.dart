@@ -17,7 +17,7 @@ import '../../../../../core/widgets/account_status_switch_tile.dart';
 import '../../../../../core/widgets/custom_text_form_field.dart';
 import '../../../../common/auth/domain/entity/user/patient.dart';
 
-part '../../widget/patient_details_bottom_sheet_content.dart';
+part '../widget/patient_details_bottom_sheet_content.dart';
 
 class AdminPatientsTab extends HookWidget {
   const AdminPatientsTab({super.key});
@@ -30,12 +30,12 @@ class AdminPatientsTab extends HookWidget {
       create: (context) => getIt<AdminPatientActionBloc>(),
       child: Builder(
         builder: (context) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              spacing: 15,
-              children: [
-                Row(
+          return Column(
+            spacing: 15,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Row(
                   spacing: 15,
                   children: [
                     Expanded(
@@ -65,43 +65,43 @@ class AdminPatientsTab extends HookWidget {
                     ),
                   ],
                 ),
-                Expanded(
-                  child: BlocConsumer<AdminPatientsBloc, AdminPatientsState>(
-                    listener: (context, state) {
-                      if (state is AdminPatientsSuccess &&
-                          state.errorMessage != null) {
-                        SnackBarUtils.showErrorSnackBar(
-                          message: state.errorMessage!,
-                          context: context,
+              ),
+              Expanded(
+                child: BlocConsumer<AdminPatientsBloc, AdminPatientsState>(
+                  listener: (context, state) {
+                    if (state is AdminPatientsSuccess &&
+                        state.errorMessage != null) {
+                      SnackBarUtils.showErrorSnackBar(
+                        message: state.errorMessage!,
+                        context: context,
+                      );
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state is AdminPatientsError) {
+                      return Center(
+                        child: Text(
+                          state.message,
+                          style: context.bold16.textPrimary.rubik,
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    } else if (state is AdminPatientsSuccess) {
+                      final patients = state.displayPatients;
+
+                      if (patients.isEmpty) {
+                        return MainEmptyListWidget(
+                          title: t.features.admin.adminPatientsTab.noPatients,
                         );
                       }
-                    },
-                    builder: (context, state) {
-                      if (state is AdminPatientsError) {
-                        return Center(
-                          child: Text(
-                            state.message,
-                            style: context.bold16.textPrimary.rubik,
-                            textAlign: TextAlign.center,
-                          ),
-                        );
-                      } else if (state is AdminPatientsSuccess) {
-                        final patients = state.displayPatients;
 
-                        if (patients.isEmpty) {
-                          return MainEmptyListWidget(
-                            title: t.features.admin.adminPatientsTab.noPatients,
-                          );
-                        }
-
-                        return _buildPatientsList(context, patients);
-                      }
-                      return const Center(child: CircularProgressIndicator());
-                    },
-                  ),
+                      return _buildPatientsList(context, patients);
+                    }
+                    return const Center(child: CircularProgressIndicator());
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
@@ -139,6 +139,7 @@ class AdminPatientsTab extends HookWidget {
   ) {
     return SafeArea(
       child: ListView.separated(
+        padding: const EdgeInsets.all(20),
         itemCount: patients.length,
         separatorBuilder: (context, index) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
@@ -166,6 +167,7 @@ class AdminPatientsTab extends HookWidget {
     final patientsBloc = parentContext.read<AdminPatientsBloc>();
 
     showModalBottomSheet(
+      useSafeArea: true,
       context: parentContext,
       isScrollControlled: true,
       backgroundColor: AppColors.white,

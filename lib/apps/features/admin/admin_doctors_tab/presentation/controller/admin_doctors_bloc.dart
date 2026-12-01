@@ -1,3 +1,5 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/data/models/specialty_model.dart';
@@ -35,21 +37,27 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
     await emit.forEach(
       _doctorRepository.getDoctorsForAdmin(),
       onData: (result) => result.fold(
-        (failure) => AdminDoctorsError(failure.message),
+        (failure) => AdminDoctorsError(failure.toLocalizedMessage()),
         (doctorsList) {
           int enabledCount = 0;
-          final Map<SpecialtyModel, int> counts = {};
+          final Map<String, ({SpecialtyModel specialty, int count})> countsById =
+              {};
 
           for (var doctor in doctorsList) {
             if (!doctor.disabled) {
               enabledCount++;
             }
-            final specialtyName = doctor.specialty;
-            counts[specialtyName] = (counts[specialtyName] ?? 0) + 1;
+            final specialty = doctor.specialty;
+            final existing = countsById[specialty.id];
+            countsById[specialty.id] = (
+              specialty: existing?.specialty ?? specialty,
+              count: (existing?.count ?? 0) + 1,
+            );
           }
 
-          final List<Map<SpecialtyModel, int>> specialtyCounts = counts.entries
-              .map((e) => {e.key: e.value})
+          final List<Map<SpecialtyModel, int>> specialtyCounts = countsById
+              .values
+              .map((entry) => {entry.specialty: entry.count})
               .toList();
 
           // Maintain the existing filter and search state if currently in success state
@@ -78,7 +86,9 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
           );
         },
       ),
-      onError: (error, stackTrace) => AdminDoctorsError(error.toString()),
+      onError: (error, stackTrace) => AdminDoctorsError(
+        UnexpectedFailure(error.toString()).toLocalizedMessage(),
+      ),
     );
   }
 
@@ -88,7 +98,9 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
   ) async {
     final currentState = state;
     if (currentState is AdminDoctorsSuccess) {
-      if (event.selectedSpecialty == currentState.selectedSpecialty) return;
+      if (event.selectedSpecialty?.id == currentState.selectedSpecialty?.id) {
+        return;
+      }
 
       final updatedFilteredDoctors = _applyFilterAndSearch(
         currentState.allDoctors,
@@ -142,7 +154,7 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
     if (specialty == null) return const [];
 
     return allDoctors.where((doctor) {
-      return doctor.specialty == specialty;
+      return doctor.specialty.id == specialty.id;
     }).toList();
   }
 

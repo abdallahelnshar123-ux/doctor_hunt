@@ -27,7 +27,7 @@ class AdminPatientsRepository {
     }
   }
 
-  Future<Either<Failure, void>> updatePatientDisabledStatus({
+  Future<Either<Failure, Unit>> updatePatientDisabledStatus({
     required String patientId,
     required bool disabled,
   }) async {
@@ -36,7 +36,7 @@ class AdminPatientsRepository {
         patientId: patientId,
         disabled: disabled,
       );
-      return const Right(null);
+      return const Right(unit);
     } on AppException catch (e) {
       return Left(e.toFailure());
     } catch (e) {

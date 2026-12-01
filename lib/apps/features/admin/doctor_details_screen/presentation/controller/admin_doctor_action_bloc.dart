@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,7 +32,7 @@ class AdminDoctorActionBloc
     );
 
     result.fold(
-      (failure) => emit(ToggleDoctorActiveStatusError(failure.message)),
+      (failure) => emit(ToggleDoctorActiveStatusError(failure.toLocalizedMessage())),
       (_) => emit(ToggleDoctorActiveStatusSuccess()),
     );
   }
@@ -48,7 +49,7 @@ class AdminDoctorActionBloc
     );
 
     result.fold(
-      (failure) => emit(ToggleDoctorActiveStatusError(failure.message)),
+      (failure) => emit(ToggleDoctorActiveStatusError(failure.toLocalizedMessage())),
       (_) => emit(ToggleDoctorActiveStatusSuccess()),
     );
   }

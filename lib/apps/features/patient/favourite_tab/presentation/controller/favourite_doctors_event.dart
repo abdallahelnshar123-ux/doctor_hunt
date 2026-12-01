@@ -22,11 +22,15 @@ class LoadFavoritesEvent extends FavouriteDoctorsEvent {
 
 class UpdateFavoriteIdsEvent extends FavouriteDoctorsEvent {
   final List<String> favoriteDoctorIds;
+  final List<DoctorEntity>? allDoctors;
 
-  const UpdateFavoriteIdsEvent(this.favoriteDoctorIds);
+  const UpdateFavoriteIdsEvent(
+    this.favoriteDoctorIds, {
+    this.allDoctors,
+  });
 
   @override
-  List<Object?> get props => [favoriteDoctorIds];
+  List<Object?> get props => [favoriteDoctorIds, allDoctors];
 }
 
 class SearchFavouriteDoctorsRequested extends FavouriteDoctorsEvent {

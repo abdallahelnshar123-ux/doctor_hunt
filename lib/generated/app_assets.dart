@@ -42,10 +42,6 @@ class $AppAssetsGenImages {
   const $AppAssetsGenImages();
 
   final AssetGenImage appIcon = const AssetGenImage('assets/images/app_icon.png');
-  final AssetGenImage categoryImage1 = const AssetGenImage('assets/images/category_image1.png');
-  final AssetGenImage categoryImage2 = const AssetGenImage('assets/images/category_image2.png');
-  final AssetGenImage categoryImage3 = const AssetGenImage('assets/images/category_image3.png');
-  final AssetGenImage categoryImage4 = const AssetGenImage('assets/images/category_image4.png');
   final AssetGenImage fallbackUserImage = const AssetGenImage('assets/images/fallback_user_image.png');
   final AssetGenImage forgotPasswordImage = const AssetGenImage('assets/images/forgot_password_image.png');
   final AssetGenImage noDoctorsFoundImage = const AssetGenImage('assets/images/no_doctors_found_image.png');

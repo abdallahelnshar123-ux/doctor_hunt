@@ -46,7 +46,6 @@ class HomeTab extends StatelessWidget {
                 child: Column(
                   spacing: 20,
                   children: [
-                    // const CategoriesWidget(),
                     const PopularDoctorsWidget(),
                     const TopRatedDoctorsWidget(),
                   ],

@@ -34,3 +34,24 @@ class UserErrorState extends UserState {
   @override
   List<Object?> get props => [user, favoriteError, message];
 }
+
+class UserDetailsUpdateLoadingState extends UserState {
+  const UserDetailsUpdateLoadingState({super.user, super.favoriteError});
+}
+
+class UserDetailsUpdateSuccessState extends UserState {
+  const UserDetailsUpdateSuccessState({super.user, super.favoriteError});
+}
+
+class UserDetailsUpdateErrorState extends UserState {
+  final String message;
+
+  const UserDetailsUpdateErrorState({
+    super.user,
+    super.favoriteError,
+    required this.message,
+  });
+
+  @override
+  List<Object?> get props => [user, favoriteError, message];
+}

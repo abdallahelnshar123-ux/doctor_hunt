@@ -57,7 +57,8 @@
       "confirm": "Confirm",
       "success": "Success",
       "error": "Error",
-      "registered_successfully": "Registered Successfully, Please login."
+      "registered_successfully": "Registered Successfully, Please login.",
+      "profile_updated_successfully": "Profile updated successfully."
     },
     "validators": {
       "this_field_is_required": "This field is required",
@@ -89,13 +90,14 @@
       "failed_to_book_appointment": "Failed to book appointment ${E}",
       "failed_to_update_appointment_status": "Failed to update appointment status ${E}",
       "slot_already_booked": "This time slot is already booked. Please choose another slot.",
-      "cancelled_by_user": "Cancelled by user"
-    },
-    "e_codes": {
-      "web_user_interaction_failed": "web-user-interaction-failed",
-      "cancelled": "cancelled",
-      "invalid_credential": "invalid-credential",
-      "email_already_in_use": "email-already-in-use"
+      "cancelled_by_user": "Cancelled by user",
+      "photo_permission_required": "Photo permission is required to select an image",
+      "weak_password": "Password is too weak. Please choose a stronger password.",
+      "too_many_requests": "Too many attempts. Please try again later.",
+      "permission_denied": "You do not have permission to perform this action.",
+      "already_exists": "This record already exists.",
+      "review_already_submitted": "You have already reviewed this appointment.",
+      "appointment_not_completed": "Only completed appointments can be reviewed."
     },
     "widgets": {
       "appointment": {
@@ -197,6 +199,10 @@
         "completed": "@:core.widgets.appointment.completed",
         "canceled": "@:core.widgets.appointment.canceled",
         "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound"
+      },
+      "specialties": {
+        "specialty_added_successfully": "Specialty added successfully",
+        "specialty_updated_successfully": "Specialty updated successfully"
       }
     },
     "patient": {

@@ -1,4 +1,5 @@
 import 'package:doctor_hunt/apps/core/data/models/doctor/rating.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/auth_providers.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/common/specialties/data/models/specialty_model.dart';
@@ -41,7 +42,7 @@ class AddDoctorsBloc extends Bloc<AddDoctorsEvent, AddDoctorsState> {
     );
 
     result.fold(
-      (l) => emit(AddDoctorErrorState(l.message)),
+      (l) => emit(AddDoctorErrorState(l.toLocalizedMessage())),
       (r) => emit(AddDoctorSuccessState()),
     );
   }

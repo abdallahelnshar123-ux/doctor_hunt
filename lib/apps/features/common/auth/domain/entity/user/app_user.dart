@@ -22,6 +22,8 @@ abstract class AppUserEntity extends Equatable {
     this.phone,
   });
 
+  AppUserEntity copyWithImage(String? newImage);
+
   @override
   List<Object?> get props => [id, email, name, role, provider, image, phone];
 }

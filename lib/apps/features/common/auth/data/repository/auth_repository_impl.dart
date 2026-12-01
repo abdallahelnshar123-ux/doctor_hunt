@@ -50,11 +50,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String name,
   }) async {
+    bool authUserCreated = false;
     try {
       final authUserDto = await _remoteDataSource.registerWithEmailAndPassword(
         email: email,
         password: password,
       );
+      authUserCreated = true;
 
       final newUser = PatientDto(
         id: authUserDto.id,
@@ -66,8 +68,18 @@ class AuthRepositoryImpl implements AuthRepository {
       await _remoteDataSource.addUser(newUser);
       return Right(newUser.toEntity());
     } on AppException catch (e) {
+      if (authUserCreated) {
+        try {
+          await _remoteDataSource.deleteAccount();
+        } catch (_) {}
+      }
       return Left(e.toFailure());
     } catch (e) {
+      if (authUserCreated) {
+        try {
+          await _remoteDataSource.deleteAccount();
+        } catch (_) {}
+      }
       return Left(UnexpectedFailure(e.toString()));
     }
   }
@@ -86,7 +98,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final databaseUser = await _remoteDataSource.getUser(authUserDto.id);
 
       if (databaseUser == null) {
-        return const Left(UnauthorizedFailure('Something went wrong'));
+        return const Left(UnauthorizedFailure('no_account_associated'));
       }
 
       final user = databaseUser.toEntity();

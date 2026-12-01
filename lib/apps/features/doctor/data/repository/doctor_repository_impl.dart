@@ -13,7 +13,6 @@ import 'package:doctor_hunt/apps/features/common/auth/data/mappers/user_mapper.d
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/doctor/data/data_source/remote/doctor_remote_data_source.dart';
 import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:injectable/injectable.dart';
 
 @LazySingleton(as: DoctorRepository)
@@ -31,22 +30,9 @@ class DoctorRepositoryImpl implements DoctorRepository {
   @override
   Future<Either<Failure, Unit>> addDoctor({
     required DoctorEntity doctor,
-    // required File image,
     required String password,
   }) async {
     try {
-      // final String imageUrl;
-      // try {
-      //   imageUrl = await _cloudinaryService.uploadImage(file: image);
-      // } catch (e) {
-      //   return Left(
-      //     ServerFailure(t.core.errors.errorWhileAddingDoctorPleaseTryAgainLater),
-      //   );
-      // }
-
-      // final newDoctor = doctor.copyWith(image: imageUrl);
-      // final doctorDto = newDoctor.toDto() as DoctorDto;
-
       await _remoteDataSource.addDoctor(
         doctor: doctor.toDto() as DoctorDto,
         password: password,
@@ -154,31 +140,24 @@ class DoctorRepositoryImpl implements DoctorRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> updateDoctorDetails({
+  Future<Either<Failure, DoctorEntity>> updateDoctorDetails({
     required DoctorEntity doctor,
     File? image,
   }) async {
     try {
       String? imageUrl = doctor.image;
       if (image != null) {
-        try {
-          imageUrl = await _cloudinaryService.uploadImage(file: image);
-          // Delete old image if exists and a new one is successfully uploaded
-          if (doctor.image != null && doctor.image!.isNotEmpty) {
-            await _cloudinaryService.deleteImage(doctor.image!);
-          }
-        } catch (e) {
-          return Left(
-            ServerFailure(t.core.errors.errorWhileUpdatingDoctorPleaseTryAgainLater),
-          );
-        }
+        imageUrl = await _cloudinaryService.replaceImage(
+          newImage: image,
+          oldImageUrl: doctor.image,
+        );
       }
 
       final newDoctor = doctor.copyWith(image: imageUrl);
       final doctorDto = newDoctor.toDto() as DoctorDto;
 
       await _remoteDataSource.updateDoctorDetails(doctorDto);
-      return const Right(unit);
+      return Right(newDoctor);
     } on AppException catch (e) {
       return Left(e.toFailure());
     } catch (e) {
@@ -187,7 +166,7 @@ class DoctorRepositoryImpl implements DoctorRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> updateDoctorProfile({
+  Future<Either<Failure, DoctorEntity>> updateDoctorProfile({
     required DoctorEntity doctor,
     File? image,
   }) {
@@ -210,18 +189,6 @@ class DoctorRepositoryImpl implements DoctorRepository {
         doctorId: doctorId,
         availability: availabilityDto,
       );
-      return const Right(unit);
-    } on AppException catch (e) {
-      return Left(e.toFailure());
-    } catch (e) {
-      return Left(UnexpectedFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Unit>> deleteDoctor({required String doctorId}) async {
-    try {
-      await _remoteDataSource.deleteDoctor(doctorId: doctorId);
       return const Right(unit);
     } on AppException catch (e) {
       return Left(e.toFailure());

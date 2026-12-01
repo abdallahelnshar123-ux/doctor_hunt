@@ -53,11 +53,11 @@ class DoctorsWidget extends StatelessWidget {
                         label: t.features.admin.adminDoctorsTab.all,
                       ),
                       ...state.specialtyCounts.map((map) {
-                        final label = map.keys.first.localizedName();
+                        final specialty = map.keys.first;
+                        final label = specialty.localizedName();
                         final number = map.values.first;
                         return TabBarWidget(
-                          isSelected:
-                              state.selectedSpecialty?.localizedName() == label,
+                          isSelected: state.selectedSpecialty?.id == specialty.id,
                           number: number,
                           label: label,
                         );

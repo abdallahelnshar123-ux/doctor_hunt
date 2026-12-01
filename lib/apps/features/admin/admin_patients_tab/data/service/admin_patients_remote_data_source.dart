@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctor_hunt/apps/core/constants/firestore_constants.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
+import 'package:doctor_hunt/apps/core/exceptions/firebase_exception_mapper.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/dto/user/patient_dto.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/user_roles.dart';
 import 'package:injectable/injectable.dart';
@@ -26,10 +27,11 @@ class AdminPatientsRemoteDataSource {
         return PatientDto.fromJson(data);
       }).toList();
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? 'server_error');
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: 'no_internet');
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }
@@ -44,10 +46,11 @@ class AdminPatientsRemoteDataSource {
           .doc(patientId)
           .update({FirestoreConstants.disabled: disabled});
     } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? 'server_error');
+      throw e.toFirestoreAppException();
     } on SocketException {
-      throw NetworkException(message: 'no_internet');
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
+      if (e is AppException) rethrow;
       throw UnexpectedException(message: e.toString());
     }
   }

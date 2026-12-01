@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctor_hunt/apps/core/constants/firestore_constants.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
+import 'package:doctor_hunt/apps/core/exceptions/firebase_exception_mapper.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/models/appointment_dto.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:injectable/injectable.dart';
 
 @injectable
@@ -45,10 +47,48 @@ class AppointmentFirestoreService {
       return querySnapshot.docs
           .map((doc) => AppointmentDto.fromJson(doc.data()))
           .toList();
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(
-        message: t.core.errors.failedToFetchAppointments(E: e.toString()),
-      );
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+
+  Future<List<DateTime>> getBookedSlotTimesInRange({
+    required String doctorId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection(FirestoreConstants.doctorSlotsCollection)
+          .where(FirestoreConstants.doctorId, isEqualTo: doctorId)
+          .where(FirestoreConstants.isBooked, isEqualTo: true)
+          .where(
+            FirestoreConstants.sessionTime,
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startDate),
+          )
+          .where(
+            FirestoreConstants.sessionTime,
+            isLessThanOrEqualTo: Timestamp.fromDate(endDate),
+          )
+          .get();
+
+      return querySnapshot.docs
+          .map((doc) => doc.data()[FirestoreConstants.sessionTime])
+          .whereType<Timestamp>()
+          .map((ts) => ts.toDate())
+          .toList();
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 
@@ -68,9 +108,12 @@ class AppointmentFirestoreService {
           return appointments;
         })
         .handleError((e) {
-          throw ServerException(
-            message: t.core.errors.failedToFetchAppointments(E: e.toString()),
-          );
+          if (e is FirebaseException) {
+            throw e.toFirestoreAppException();
+          } else if (e is SocketException) {
+            throw const NetworkException(message: 'no_internet');
+          }
+          throw UnexpectedException(message: e.toString());
         });
   }
 
@@ -90,9 +133,12 @@ class AppointmentFirestoreService {
           return appointments;
         })
         .handleError((e) {
-          throw ServerException(
-            message: t.core.errors.failedToFetchAppointments(E: e.toString()),
-          );
+          if (e is FirebaseException) {
+            throw e.toFirestoreAppException();
+          } else if (e is SocketException) {
+            throw const NetworkException(message: 'no_internet');
+          }
+          throw UnexpectedException(message: e.toString());
         });
   }
 
@@ -128,6 +174,10 @@ class AppointmentFirestoreService {
         transaction.set(slotRef, {
           FirestoreConstants.isBooked: true,
           FirestoreConstants.appointmentId: appointmentRef.id,
+          FirestoreConstants.doctorId: appointmentDto.doctor.id,
+          FirestoreConstants.sessionTime: Timestamp.fromDate(
+            appointmentDto.sessionTime,
+          ),
           FirestoreConstants.updatedAt: FieldValue.serverTimestamp(),
         });
 
@@ -136,10 +186,13 @@ class AppointmentFirestoreService {
       });
     } on SlotAlreadyBookedException {
       rethrow;
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(
-        message: t.core.errors.failedToBookAppointment(E: e.toString()),
-      );
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 
@@ -169,15 +222,20 @@ class AppointmentFirestoreService {
           {
             FirestoreConstants.isBooked: false,
             FirestoreConstants.appointmentId: null,
+            FirestoreConstants.doctorId: doctorId,
+            FirestoreConstants.sessionTime: Timestamp.fromDate(sessionTime),
             FirestoreConstants.updatedAt: FieldValue.serverTimestamp(),
           },
           SetOptions(merge: true),
         );
       });
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(
-        message: t.core.errors.failedToUpdateAppointmentStatus(E: e.toString()),
-      );
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 
@@ -193,9 +251,12 @@ class AppointmentFirestoreService {
           return appointments;
         })
         .handleError((e) {
-          throw ServerException(
-            message: t.core.errors.failedToFetchAppointments(E: e.toString()),
-          );
+          if (e is FirebaseException) {
+            throw e.toFirestoreAppException();
+          } else if (e is SocketException) {
+            throw const NetworkException(message: 'no_internet');
+          }
+          throw UnexpectedException(message: e.toString());
         });
   }
 
@@ -208,10 +269,13 @@ class AppointmentFirestoreService {
           .collection(FirestoreConstants.appointmentsCollection)
           .doc(appointmentId)
           .update({FirestoreConstants.status: status.name});
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
     } catch (e) {
-      throw ServerException(
-        message: t.core.errors.failedToUpdateAppointmentStatus(E: e.toString()),
-      );
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
   }
 }

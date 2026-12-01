@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,7 +6,6 @@ import 'package:doctor_hunt/apps/core/network/cloudinary/cloudinary_config.dart'
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 
-import '../../../../generated/translations.g.dart';
 import '../../exceptions/app_exceptions.dart';
 
 @injectable
@@ -13,33 +13,56 @@ class CloudinaryService {
   const CloudinaryService();
 
   Future<String> uploadImage({required File file}) async {
-    final uri = Uri.parse(
-      'https://api.cloudinary.com/v1_1/${CloudinaryConfig.cloudName}/image/upload',
-    );
+    try {
+      final uri = Uri.parse(
+        'https://api.cloudinary.com/v1_1/${CloudinaryConfig.cloudName}/image/upload',
+      );
 
-    final request = http.MultipartRequest('POST', uri);
+      final request = http.MultipartRequest('POST', uri);
 
-    request.fields['upload_preset'] = CloudinaryConfig.uploadPreset;
+      request.fields['upload_preset'] = CloudinaryConfig.uploadPreset;
 
-    request.files.add(await http.MultipartFile.fromPath('file', file.path));
+      request.files.add(await http.MultipartFile.fromPath('file', file.path));
 
-    final response = await request.send();
+      final response = await request.send();
 
-    final responseBody = await response.stream.bytesToString();
+      final responseBody = await response.stream.bytesToString();
 
-    if (response.statusCode != 200) {
-      throw ServerException(message: t.core.errors.someThingWentWrong);
+      if (response.statusCode != 200) {
+        throw const ServerException(message: 'failed_to_upload_image');
+      }
+
+      final data = jsonDecode(responseBody) as Map<String, dynamic>;
+
+      final secureUrl = data['secure_url'] as String?;
+
+      if (secureUrl == null || secureUrl.isEmpty) {
+        throw const ServerException(message: 'empty_image_url');
+      }
+
+      return secureUrl;
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } on http.ClientException {
+      throw const NetworkException(message: 'no_internet');
+    } on TimeoutException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
     }
+  }
 
-    final data = jsonDecode(responseBody) as Map<String, dynamic>;
-
-    final secureUrl = data['secure_url'] as String?;
-
-    if (secureUrl == null || secureUrl.isEmpty) {
-      throw ServerException(message: t.core.errors.someThingWentWrong);
+  /// Unified helper to upload a new image and delete the old image in background
+  Future<String> replaceImage({
+    required File newImage,
+    String? oldImageUrl,
+  }) async {
+    final newUrl = await uploadImage(file: newImage);
+    if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
+      unawaited(deleteImage(oldImageUrl));
     }
-
-    return secureUrl;
+    return newUrl;
   }
 
   Future<void> deleteImage(String secureUrl) async {

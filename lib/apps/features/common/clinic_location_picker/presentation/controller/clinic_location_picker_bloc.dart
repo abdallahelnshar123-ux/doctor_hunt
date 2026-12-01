@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:latlong2/latlong.dart';
@@ -82,7 +84,7 @@ class ClinicLocationPickerBloc
             emit(
               state.copyWith(
                 isGpsLoading: false,
-                errorMessage: failure.message,
+                errorMessage: failure.toLocalizedMessage(),
               ),
             );
           }
@@ -106,7 +108,7 @@ class ClinicLocationPickerBloc
         emit(
           state.copyWith(
             isGpsLoading: false,
-            errorMessage: e.toString(),
+            errorMessage: UnexpectedFailure(e.toString()).toLocalizedMessage(),
           ),
         );
       }

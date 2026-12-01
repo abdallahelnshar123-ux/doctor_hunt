@@ -22,10 +22,11 @@ class AdminSettingsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var t = context.t;
     return SafeArea(
       top: false,
       child: ListView(
-        padding: EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.all(20),
         children: [
           BasicUserCard(),
           SizedBox(height: 20),

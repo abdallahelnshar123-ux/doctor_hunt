@@ -27,11 +27,12 @@ description: Use this skill whenever you need to manage local state, animation c
   * `EmailTextFieldWidget`: A `StatelessWidget` that receives a `TextEditingController` as a constructor parameter.
   * `ChooseRoleScreen`: A `StatelessWidget` with no local hooks or state.
 
-## Rule 2: StatefulWidget with Simple setState Prohibition
-* **Rule**: Do **NOT** convert a `StatefulWidget` to a `HookWidget` if it **ONLY** manages simple local UI toggles using `setState` and has **NO** controllers or resources requiring initialization (`initState`) or disposal (`dispose`).
-* **Why**: Simple `setState` widgets are lightweight and readable as standard `StatefulWidget`s. Introducing `flutter_hooks` without resource disposal adds unnecessary abstraction.
-* **Example in Codebase**:
-  * `CustomTextPassword`: Manages only `bool _isObscure` via `setState`. It has no controllers to dispose, so it remains a `StatefulWidget`.
+## Rule 2: StatefulWidget with `setState` (Keep as `StatefulWidget`)
+* **Rule**: Do **NOT** convert a `StatefulWidget` to a `HookWidget` if it uses `setState` internally for local UI state—whether it only has simple UI toggles OR also manages controllers (such as `TextEditingController` or `FocusNode`). Use `HookWidget` only when a widget needs controllers/lifecycle hooks **without** using `setState` internally.
+* **Why**: Mixing controller hooks with local imperative state often adds unnecessary abstraction; when a widget naturally uses `setState`, keeping it as a standard `StatefulWidget` with `dispose()` is clearer and more idiomatic.
+* **Examples in Codebase**:
+  * `CustomTextPassword`: Manages `_isObscure` via `setState`.
+  * `ReviewInputWidget`: Manages `starRating` via `setState` alongside `TextEditingController` and `FocusNode`, so it stays a `StatefulWidget`.
 
 ## Rule 3: ValueNotifier Management with useValueNotifier
 * **Rule**: When state is consumed by a `ValueListenableBuilder` or passed to a child widget expecting a `ValueNotifier<T>`, instantiate it using `useValueNotifier(initialValue)` instead of `useState`.
@@ -114,8 +115,8 @@ If you find yourself using a specific external controller frequently across mult
 | Scenario | Widget / Hook Selection | Reason |
 | :--- | :--- | :--- |
 | No local state, no hooks used | `StatelessWidget` | Pure UI component |
-| Simple toggle/state with NO `initState`/`dispose` | `StatefulWidget` (`setState`) | Lightweight, no hook required |
-| Controller needed (`TextEditingController`, etc.) | `HookWidget` + `useTextEditingController` | Auto-disposal |
+| Uses `setState` internally (with or without controllers) | `StatefulWidget` (`setState`) | Keeps imperative state & disposal together cleanly |
+| Controller needed (`TextEditingController`, etc.) with NO `setState` | `HookWidget` + `useTextEditingController` | Auto-disposal without `StatefulWidget` boilerplate |
 | Form validation key | `useMemoized(() => GlobalKey<FormState>())` | Preserves instance across rebuilds |
 | State used in `ValueListenableBuilder` | `useValueNotifier(...)` | Isolated rebuilds |
 | Tab/Page switching requiring full body swap | `useState(...)` | Full widget rebuild required |
@@ -123,12 +124,12 @@ If you find yourself using a specific external controller frequently across mult
 
 ## Code Review Checklist
 
-- [ ] 1. Does the widget extend `HookWidget`? Verify that at least one hook function is called inside `build`.
-- [ ] 2. Is this a simple `StatefulWidget` with only `setState`? If so, ensure it stays `StatefulWidget`.
+- [ ] 1. Does the widget extend `HookWidget`? Verify that at least one hook function is called inside `build` and it does not rely on `setState`.
+- [ ] 2. Does the widget use `setState` internally (alone or alongside controllers)? If so, ensure it stays `StatefulWidget`.
 - [ ] 3. Are all `GlobalKey` instances created with `useMemoized`?
 - [ ] 4. Is `useValueNotifier` used instead of `useState` when feeding a `ValueListenableBuilder`?
 - [ ] 5. Is `useRef` used for non-rebuilding temporary data buffers?
-- [ ] 6. Are all `TextEditingController`s created with `useTextEditingController`?
+- [ ] 6. Are `TextEditingController`s in `HookWidget`s created with `useTextEditingController`?
 
 ## Codebase Examples
 

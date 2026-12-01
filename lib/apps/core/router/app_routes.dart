@@ -46,6 +46,7 @@ import '../../features/patient/select_time_screen/presentation/screens/select_ti
 import '../data/models/doctor/doctor_availability.dart';
 import '../../features/common/clinic_location_picker/presentation/controller/clinic_location_picker_bloc.dart';
 import '../../features/common/clinic_location_picker/presentation/screens/clinic_location_picker_screen.dart';
+import '../../../generated/translations.g.dart';
 
 part 'app_routes.g.dart';
 
@@ -295,8 +296,13 @@ class DoctorProfileRoute extends GoRouteData with $DoctorProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    var user = getIt<UserSessionManager>().currentUser;
-    return DoctorProfileScreen(user: user as DoctorEntity);
+    final user = getIt<UserSessionManager>().currentUser;
+    if (user is! DoctorEntity) {
+      return Scaffold(
+        body: Center(child: Text(t.core.errors.userNotAuthenticated)),
+      );
+    }
+    return DoctorProfileScreen(user: user);
   }
 }
 
@@ -335,7 +341,7 @@ class SelectTimeRoute extends GoRouteData with $SelectTimeRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    final DoctorEntity doctor = state.extra as DoctorEntity;
+    final doctor = $extra;
     return BlocProvider(
       create: (context) => getIt<SelectTimeBloc>()
         ..add(
@@ -345,7 +351,7 @@ class SelectTimeRoute extends GoRouteData with $SelectTimeRoute {
             startDate: DateTime.now(),
           ),
         ),
-      child: SelectTimeScreen(doctor: $extra),
+      child: SelectTimeScreen(doctor: doctor),
     );
   }
 }
@@ -447,36 +453,49 @@ GoRouter createRouter({
         }
       }
 
-      final protectedRoutes = [
-        '/patient_main',
+      const adminRoutes = {
         '/admin_main',
+        '/admin_appointment_details',
+        '/add_doctor',
+        '/admin_profile',
+        '/admin_doctor_details',
+      };
+
+      const doctorRoutes = {
         '/doctor_main',
         '/doctor_onboarding',
-        '/admin_appointment_details',
+        '/doctor_profile',
+        '/doctor_availability',
+        '/clinic_location_picker',
+      };
+
+      const patientRoutes = {
+        '/patient_main',
         '/patient_appointment_details',
-        '/add_doctor',
         '/popular_doctors',
         '/find_doctors',
         '/patient_doctor_details',
         '/patient_profile',
-        '/admin_profile',
-        '/doctor_profile',
-        '/admin_doctor_details',
-        '/doctor_availability',
         '/select_time',
-      ];
+      };
+
+      const protectedRoutes = {
+        ...adminRoutes,
+        ...doctorRoutes,
+        ...patientRoutes,
+      };
 
       if (protectedRoutes.contains(currentLocation) && !isLoggedIn) {
         return '/choose_role';
       }
 
-      final authRoutes = [
+      const authRoutes = {
         '/choose_role',
         '/patient_login',
         '/admin_login',
         '/doctor_login',
         '/register',
-      ];
+      };
 
       if (isLoggedIn && authRoutes.contains(currentLocation)) {
         if (user?.role == UserRoles.admin) {
@@ -490,13 +509,15 @@ GoRouter createRouter({
 
       if (isLoggedIn) {
         if (user?.role == UserRoles.doctor) {
-          if (currentLocation == '/admin_main' ||
-              currentLocation == '/patient_main') {
+          if (adminRoutes.contains(currentLocation) ||
+              patientRoutes.contains(currentLocation)) {
             return doctorNeedsOnboarding
                 ? '/doctor_onboarding'
                 : '/doctor_main';
           }
-          if (doctorNeedsOnboarding && currentLocation == '/doctor_main') {
+          if (doctorNeedsOnboarding &&
+              currentLocation != '/doctor_onboarding' &&
+              currentLocation != '/clinic_location_picker') {
             return '/doctor_onboarding';
           }
           if (!doctorNeedsOnboarding &&
@@ -505,15 +526,13 @@ GoRouter createRouter({
           }
         }
         if (user?.role == UserRoles.admin &&
-            (currentLocation == '/doctor_main' ||
-                currentLocation == '/doctor_onboarding' ||
-                currentLocation == '/patient_main')) {
+            (doctorRoutes.contains(currentLocation) ||
+                patientRoutes.contains(currentLocation))) {
           return '/admin_main';
         }
         if (user?.role == UserRoles.patient &&
-            (currentLocation == '/admin_main' ||
-                currentLocation == '/doctor_onboarding' ||
-                currentLocation == '/doctor_main')) {
+            (adminRoutes.contains(currentLocation) ||
+                doctorRoutes.contains(currentLocation))) {
           return '/patient_main';
         }
       }

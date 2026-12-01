@@ -32,6 +32,10 @@ class AppointmentActionButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (userRole) {
       case UserRoles.admin:
+        return Row(
+          children: [Expanded(child: _buildViewDetailsButton(context))],
+        );
+
       case UserRoles.doctor:
         if (appointment.status == AppointmentStatus.upcoming) {
           return Row(

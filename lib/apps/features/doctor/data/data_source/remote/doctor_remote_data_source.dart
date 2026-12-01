@@ -26,6 +26,4 @@ abstract class DoctorRemoteDataSource {
     required String doctorId,
     required DoctorAvailabilityDto availability,
   });
-
-  Future<void> deleteDoctor({required String doctorId});
 }

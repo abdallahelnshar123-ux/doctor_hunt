@@ -130,10 +130,14 @@ class PatientMainScreen extends HookWidget {
             context: context,
             message: state.message,
           );
+        } else if (state is UserUnauthenticatedState) {
+          DialogUtils.hideLoading(context: context);
         }
       },
       listenWhen: (previous, current) {
-        return current is LogoutLoadingState || current is LogoutErrorState;
+        return current is LogoutLoadingState ||
+            current is LogoutErrorState ||
+            current is UserUnauthenticatedState;
       },
       child: SafeArea(
         top: false,

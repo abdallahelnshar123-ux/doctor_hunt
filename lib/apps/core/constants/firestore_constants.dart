@@ -1,8 +1,6 @@
 class FirestoreConstants {
   // Collections
   static const String usersCollection = 'users';
-  static const String doctorsCollection = 'doctors';
-  static const String adminsCollection = 'admins';
   static const String appointmentsCollection = 'appointments';
   static const String specialtiesCollection = 'specialties';
   static const String doctorSlotsCollection = 'doctor_slots';
@@ -41,6 +39,7 @@ class FirestoreConstants {
   // Slot Lock Fields
   static const String isBooked = 'isBooked';
   static const String appointmentId = 'appointmentId';
+  static const String doctorId = 'doctor_id';
 
   // Doctor Fields
   static const String bio = 'bio';

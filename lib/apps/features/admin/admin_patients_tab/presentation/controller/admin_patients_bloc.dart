@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
 import 'package:doctor_hunt/apps/features/admin/admin_patients_tab/data/repo/admin_patients_repository.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/patient.dart';
@@ -76,11 +77,11 @@ class AdminPatientsBloc extends Bloc<AdminPatientsEvent, AdminPatientsState> {
           emit(
             AdminPatientsSuccess(
               allPatients: currentPatients,
-              errorMessage: failure.message,
+              errorMessage: failure.toLocalizedMessage(),
             ),
           );
         } else {
-          emit(AdminPatientsError(failure.message));
+          emit(AdminPatientsError(failure.toLocalizedMessage()));
         }
       },
       (patientsList) {

@@ -21,11 +21,10 @@ class DoctorSettingsTab extends StatelessWidget {
         AppBar(
           title: Text(t.features.doctor.doctorSettingsTab.title),
           titleSpacing: 20,
-          toolbarHeight: 60,
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.all(20),
             children: [
               const BasicUserCard(),
               const SizedBox(height: 20),

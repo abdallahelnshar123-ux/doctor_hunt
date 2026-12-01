@@ -115,7 +115,8 @@ class DoctorOnboardingScreen extends HookWidget {
         if (workingDays.value.isEmpty) {
           SnackBarUtils.showInfoSnackBar(
             context: context,
-            message: t.features.doctor.doctorOnboardingScreen.selectAtLeastOneDay,
+            message:
+                t.features.doctor.doctorOnboardingScreen.selectAtLeastOneDay,
           );
           return;
         }
@@ -123,7 +124,11 @@ class DoctorOnboardingScreen extends HookWidget {
         if (startTime.value.hour24 >= endTime.value.hour24) {
           SnackBarUtils.showInfoSnackBar(
             context: context,
-            message: t.features.doctor.doctorAvailabilityScreen.startTimeMustBeBeforeEndTime,
+            message: t
+                .features
+                .doctor
+                .doctorAvailabilityScreen
+                .startTimeMustBeBeforeEndTime,
           );
           return;
         }
@@ -149,6 +154,9 @@ class DoctorOnboardingScreen extends HookWidget {
           ),
         );
       }
+      // else {
+      //   const DoctorMainRoute().go(context);
+      // }
     }
 
     return BlocListener<DoctorOnboardingBloc, DoctorOnboardingState>(

@@ -64,8 +64,6 @@ class _Translations$core$ar extends Translations$core$en {
   @override
   late final _Translations$core$errors$ar errors = _Translations$core$errors$ar._(_root);
   @override
-  late final _Translations$core$eCodes$ar eCodes = _Translations$core$eCodes$ar._(_root);
-  @override
   late final _Translations$core$widgets$ar widgets = _Translations$core$widgets$ar._(_root);
 }
 
@@ -239,6 +237,8 @@ class _Translations$core$dialogs$ar extends Translations$core$dialogs$en {
   String get error => 'خطأ';
   @override
   String get registeredSuccessfully => 'تم التسجيل بنجاح، يرجى تسجيل الدخول.';
+  @override
+  String get profileUpdatedSuccessfully => 'تم تحديث الملف الشخصي بنجاح.';
 }
 
 // Path: core.validators
@@ -313,23 +313,20 @@ class _Translations$core$errors$ar extends Translations$core$errors$en {
   String get slotAlreadyBooked => 'هذا الموعد محجوز بالفعل. يرجى اختيار موعد آخر.';
   @override
   String get cancelledByUser => 'تم الإلغاء بواسطة المستخدم';
-}
-
-// Path: core.eCodes
-class _Translations$core$eCodes$ar extends Translations$core$eCodes$en {
-  _Translations$core$eCodes$ar._(TranslationsAr root) : this._root = root, super.internal(root);
-
-  final TranslationsAr _root; // ignore: unused_field
-
-  // Translations
   @override
-  String get webUserInteractionFailed => 'web-user-interaction-failed';
+  String get photoPermissionRequired => 'إذن الوصول للصور مطلوب لاختيار الصورة';
   @override
-  String get cancelled => 'cancelled';
+  String get weakPassword => 'كلمة المرور ضعيفة جداً. يرجى اختيار كلمة مرور أقوى.';
   @override
-  String get invalidCredential => 'invalid-credential';
+  String get tooManyRequests => 'محاولات كثيرة جداً. يرجى المحاولة مرة أخرى لاحقاً.';
   @override
-  String get emailAlreadyInUse => 'email-already-in-use';
+  String get permissionDenied => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
+  @override
+  String get alreadyExists => 'هذا السجل موجود بالفعل.';
+  @override
+  String get reviewAlreadySubmitted => 'لقد قمت بتقييم هذا الموعد مسبقاً.';
+  @override
+  String get appointmentNotCompleted => 'يمكن تقييم المواعيد المكتملة فقط.';
 }
 
 // Path: core.widgets
@@ -363,6 +360,8 @@ class _Translations$features$common$ar extends Translations$features$common$en {
   @override
   late final _Translations$features$common$appointmentsManagement$ar appointmentsManagement =
       _Translations$features$common$appointmentsManagement$ar._(_root);
+  @override
+  late final _Translations$features$common$specialties$ar specialties = _Translations$features$common$specialties$ar._(_root);
 }
 
 // Path: features.patient
@@ -622,6 +621,19 @@ class _Translations$features$common$appointmentsManagement$ar extends Translatio
   String get canceled => _root.core.widgets.appointment.canceled;
   @override
   String get noAppointmentsFound => _root.core.widgets.appointment.noAppointmentsFound;
+}
+
+// Path: features.common.specialties
+class _Translations$features$common$specialties$ar extends Translations$features$common$specialties$en {
+  _Translations$features$common$specialties$ar._(TranslationsAr root) : this._root = root, super.internal(root);
+
+  final TranslationsAr _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get specialtyAddedSuccessfully => 'تمت إضافة التخصص بنجاح';
+  @override
+  String get specialtyUpdatedSuccessfully => 'تم تحديث التخصص بنجاح';
 }
 
 // Path: features.patient.mainScreen

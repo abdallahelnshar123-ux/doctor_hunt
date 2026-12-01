@@ -9,13 +9,14 @@ class Validators {
   }
 
   static String? email(String? value) {
-    if (value == null || value.trim().isEmpty) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
       return t.core.validators.emailIsRequired;
     }
 
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
 
-    if (!emailRegex.hasMatch(value)) {
+    if (!emailRegex.hasMatch(trimmed)) {
       return t.core.validators.invalidEmailFormat;
     }
 
@@ -47,13 +48,14 @@ class Validators {
   }
 
   static String? phone(String? value) {
-    if (value == null || value.isEmpty) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
       return t.core.validators.phoneIsRequired;
     }
 
     final phoneRegex = RegExp(r'^[0-9]{10,15}$');
 
-    if (!phoneRegex.hasMatch(value)) {
+    if (!phoneRegex.hasMatch(trimmed)) {
       return t.core.validators.invalidPhoneNumber;
     }
 

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:doctor_hunt/apps/core/data/user/repo/user_repository.dart';
 import 'package:doctor_hunt/apps/core/di/di.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/core/presentation/controller/user/user_bloc.dart';
 import 'package:doctor_hunt/apps/core/presentation/controller/user/user_state.dart';
@@ -28,35 +29,35 @@ class PatientProfileScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedImageNotifier = useValueNotifier<File?>(null);
+    final selectedImageNotifier = useState<File?>(null);
 
     return BlocListener<UserBloc, UserState>(
-      listenWhen: (previous, current) =>
-          current is UserLoadingState ||
-          (previous is UserLoadingState &&
-              (current is UserDataState || current is UserErrorState)),
       listener: (context, state) {
-        if (state is UserLoadingState) {
+        if (state is UserDetailsUpdateLoadingState) {
           DialogUtils.showLoading(context: context);
-        } else if (state is UserErrorState) {
+        } else if (state is UserDetailsUpdateSuccessState) {
           DialogUtils.hideLoading(context: context);
-          SnackBarUtils.showErrorSnackBar(
+          DialogUtils.showMessage(
+            context: context,
+            message: t.core.dialogs.profileUpdatedSuccessfully,
+            title: t.core.dialogs.success,
+            posActionText: t.core.dialogs.ok,
+            posAction: () {
+              const PatientMainRoute().go(context);
+            },
+          );
+        } else if (state is UserDetailsUpdateErrorState) {
+          DialogUtils.hideLoading(context: context);
+          DialogUtils.showMessage(
             context: context,
             message: state.message,
+            title: t.core.dialogs.error,
+            posActionText: t.core.dialogs.ok,
           );
-        } else if (state is UserDataState) {
-          DialogUtils.hideLoading(context: context);
-          SnackBarUtils.showSuccessSnackBar(
-            context: context,
-            message:
-                t.features.patient.patientProfileScreen.dataUpdatedSuccessfully,
-          );
-          const PatientMainRoute().go(context);
         }
       },
       child: AppScaffold(
         body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             MainAppBar(
               backgroundColor: AppColors.brandPrimary,
@@ -73,7 +74,7 @@ class PatientProfileScreen extends HookWidget {
                     if (failure is! CancelledByUserFailure) {
                       SnackBarUtils.showErrorSnackBar(
                         context: context,
-                        message: failure.message,
+                        message: failure.toLocalizedMessage(),
                       );
                     }
                   },

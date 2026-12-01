@@ -1,4 +1,6 @@
 import 'package:doctor_hunt/apps/core/data/session/user_session_manager.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
@@ -26,7 +28,12 @@ class DoctorOnboardingBloc
   ) async {
     final result = await _doctorRepository.pickDoctorImage();
     result.fold(
-      (failure) => emit(PickDoctorOnboardingImageErrorState(failure.message)),
+      (failure) {
+        if (failure is CancelledByUserFailure) return;
+        emit(
+          PickDoctorOnboardingImageErrorState(failure.toLocalizedMessage()),
+        );
+      },
       (image) => emit(PickDoctorOnboardingImageSuccessState(image)),
     );
   }
@@ -47,39 +54,21 @@ class DoctorOnboardingBloc
       phone: event.phone,
       consultationFee: event.consultationFee,
       availability: event.availability,
+      clinicAddress: event.clinicAddress,
       latitude: event.latitude,
       longitude: event.longitude,
-      clinicAddress: event.clinicAddress,
       bio: event.bio,
     );
 
-    // 1. Update Profile (Image + Phone + Fee)
-    final profileResult = await _doctorRepository.updateDoctorProfile(
+    final result = await _doctorRepository.updateDoctorProfile(
       doctor: updatedDoctor,
       image: event.image,
     );
 
-    final profileFailed = profileResult.fold((failure) {
-      emit(DoctorOnboardingError(failure.message));
-      return true;
-    }, (_) => false);
-
-    if (profileFailed) return;
-
-    // 2. Update Availability
-    final availabilityResult = await _doctorRepository.updateAvailability(
-      doctorId: currentUser.id,
-      availability: event.availability,
-    );
-
-    await availabilityResult.fold(
-      (failure) async => emit(DoctorOnboardingError(failure.message)),
-      (_) async {
-        final refreshed = await _doctorRepository.getDoctorById(currentUser.id);
-        refreshed.fold(
-          (_) => _userSessionManager.updateUser(updatedDoctor),
-          (freshDoctor) => _userSessionManager.updateUser(freshDoctor),
-        );
+    result.fold(
+      (failure) => emit(DoctorOnboardingError(failure.toLocalizedMessage())),
+      (savedDoctor) {
+        _userSessionManager.updateUser(savedDoctor);
         emit(DoctorOnboardingSuccess());
       },
     );

@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
 import 'package:doctor_hunt/apps/features/admin/admin_patients_tab/data/repo/admin_patients_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -34,7 +35,7 @@ class AdminPatientActionBloc
     );
 
     result.fold(
-      (failure) => emit(TogglePatientActiveStatusError(failure.message)),
+      (failure) => emit(TogglePatientActiveStatusError(failure.toLocalizedMessage())),
       (_) => emit(TogglePatientActiveStatusSuccess()),
     );
   }
@@ -51,7 +52,7 @@ class AdminPatientActionBloc
     );
 
     result.fold(
-      (failure) => emit(TogglePatientActiveStatusError(failure.message)),
+      (failure) => emit(TogglePatientActiveStatusError(failure.toLocalizedMessage())),
       (_) => emit(TogglePatientActiveStatusSuccess()),
     );
   }
