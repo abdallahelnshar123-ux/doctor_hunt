@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../generated/style_atoms.dart';
 import '../../../core/data/models/doctor/working_days.dart';
+import '../../../core/extensions/working_day_extension.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_container_with_shadow.dart';
 
@@ -13,6 +14,7 @@ class WorkingDaysWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -60,7 +62,7 @@ class WorkingDaysWidget extends StatelessWidget {
                         : AppColors.textSecondary,
                   ),
                 ),
-                title: Text(day.name),
+                title: Text(day.localizedName(context)),
                 titleTextStyle: isActive
                     ? context.semiBold14.textPrimary.rubik
                     : context.semiBold14.textSecondary.rubik,

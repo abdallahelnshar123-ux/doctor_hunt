@@ -9,6 +9,7 @@ class AppointmentsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var t = context.t;
     return AppScaffold(
       bottomSafeArea: false,
       body: Column(

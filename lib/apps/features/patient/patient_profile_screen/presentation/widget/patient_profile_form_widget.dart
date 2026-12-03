@@ -18,17 +18,27 @@ class PatientProfileFormWidget extends HookWidget {
     super.key,
     required this.user,
     required this.selectedImageNotifier,
+    required this.hasChanges,
+    required this.onSaveRef,
   });
 
   final AppUserEntity user;
   final ValueNotifier<File?> selectedImageNotifier;
+  final ValueNotifier<bool> hasChanges;
+  final ObjectRef<VoidCallback?> onSaveRef;
 
   @override
   Widget build(BuildContext context) {
     final nameController = useTextEditingController(text: user.name);
     final phoneController = useTextEditingController(text: user.phone ?? '');
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final hasChanges = useValueNotifier<bool>(false);
+
+    onSaveRef.value = () => _onSavePressed(
+      context: context,
+      formKey: formKey,
+      nameController: nameController,
+      phoneController: phoneController,
+    );
 
     useEffect(() {
       void checkForChanges() {

@@ -37,7 +37,7 @@ import '../../features/doctor/doctor_avaiability_screen/screen/doctor_availabili
 import '../../features/doctor/doctor_main_screen/screen/doctor_main_screen.dart';
 import '../../features/doctor/doctor_onboarding_screen/controller/doctor_onboarding_bloc.dart';
 import '../../features/doctor/doctor_onboarding_screen/screen/doctor_onboarding_screen.dart';
-import '../../features/patient/appointment_details_screen/presentation/screens/patient_appointment_details_screen.dart';
+import '../../features/common/appointments_management/presentation/screens/appointment_details_screen.dart';
 import '../data/appointment/models/appointment.dart';
 import '../../features/patient/main_screen/presentation/screens/patient_main_screen.dart';
 import '../../features/patient/select_time_screen/presentation/controller/select_time_bloc.dart';
@@ -164,7 +164,28 @@ class PatientAppointmentDetailsRoute extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return PatientAppointmentDetailsScreen(appointment: $extra);
+    return AppointmentDetailsScreen(
+      appointment: $extra,
+      userRole: UserRoles.patient,
+    );
+  }
+}
+
+@TypedGoRoute<DoctorAppointmentDetailsRoute>(
+  path: '/doctor_appointment_details',
+)
+class DoctorAppointmentDetailsRoute extends GoRouteData
+    with $DoctorAppointmentDetailsRoute {
+  const DoctorAppointmentDetailsRoute(this.$extra);
+
+  final Appointment $extra;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return AppointmentDetailsScreen(
+      appointment: $extra,
+      userRole: UserRoles.doctor,
+    );
   }
 }
 
@@ -467,6 +488,7 @@ GoRouter createRouter({
         '/doctor_profile',
         '/doctor_availability',
         '/clinic_location_picker',
+        '/doctor_appointment_details',
       };
 
       const patientRoutes = {

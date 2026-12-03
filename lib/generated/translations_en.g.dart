@@ -422,6 +422,26 @@ class Translations$core$dialogs$en {
   ///
   /// ar: 'تم تحديث الملف الشخصي بنجاح.'
   String get profileUpdatedSuccessfully => 'Profile updated successfully.';
+
+  /// en: 'Save'
+  ///
+  /// ar: 'حفظ'
+  String get save => 'Save';
+
+  /// en: 'Discard'
+  ///
+  /// ar: 'تجاهل'
+  String get discard => 'Discard';
+
+  /// en: 'Unsaved Changes'
+  ///
+  /// ar: 'تغييرات غير محفوظة'
+  String get unsavedChanges => 'Unsaved Changes';
+
+  /// en: 'Do you want to save your changes?'
+  ///
+  /// ar: 'هل تريد حفظ التغييرات؟'
+  String get saveChangesConfirmation => 'Do you want to save your changes?';
 }
 
 // Path: core.validators
@@ -666,8 +686,6 @@ class Translations$features$patient$en {
   late final Translations$features$patient$selectTimeScreen$en selectTimeScreen = Translations$features$patient$selectTimeScreen$en.internal(_root);
   late final Translations$features$patient$appointmentSuccessDialog$en appointmentSuccessDialog =
       Translations$features$patient$appointmentSuccessDialog$en.internal(_root);
-  late final Translations$features$patient$appointmentDetailsScreen$en appointmentDetailsScreen =
-      Translations$features$patient$appointmentDetailsScreen$en.internal(_root);
 }
 
 // Path: features.doctor
@@ -970,7 +988,7 @@ class Translations$features$common$chooseRole$en {
 
   /// en: 'Doctor Hunt'
   ///
-  /// ar: 'دكتور هانت'
+  /// ar: 'Doctor Hunt'
   String get title => 'Doctor Hunt';
 
   /// en: 'Choose your role'
@@ -1015,6 +1033,9 @@ class Translations$features$common$appointmentsManagement$en {
   ///
   /// ar: 'لا توجد مواعيد'
   String get noAppointmentsFound => _root.core.widgets.appointment.noAppointmentsFound;
+
+  late final Translations$features$common$appointmentsManagement$appointmentDetailsScreen$en appointmentDetailsScreen =
+      Translations$features$common$appointmentsManagement$appointmentDetailsScreen$en.internal(_root);
 }
 
 // Path: features.common.specialties
@@ -1436,45 +1457,6 @@ class Translations$features$patient$appointmentSuccessDialog$en {
   ///
   /// ar: 'تم'
   String get done => 'Done';
-}
-
-// Path: features.patient.appointmentDetailsScreen
-class Translations$features$patient$appointmentDetailsScreen$en {
-  Translations$features$patient$appointmentDetailsScreen$en.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// en: 'Appointment Details'
-  ///
-  /// ar: 'تفاصيل الموعد'
-  String get title => _root.features.admin.appointmentDetailsScreen.title;
-
-  /// en: 'Doctor'
-  ///
-  /// ar: 'الطبيب'
-  String get doctor => _root.features.admin.appointmentDetailsScreen.doctor;
-
-  /// en: 'Appointment'
-  ///
-  /// ar: 'الموعد'
-  String get appointment => _root.features.admin.appointmentDetailsScreen.appointment;
-
-  /// en: 'Date'
-  ///
-  /// ar: 'التاريخ'
-  String get date => _root.core.common.date;
-
-  /// en: 'Time'
-  ///
-  /// ar: 'الوقت'
-  String get time => _root.core.common.time;
-
-  /// en: 'Fee'
-  ///
-  /// ar: 'الرسوم'
-  String get fee => _root.core.common.fee;
 }
 
 // Path: features.doctor.doctorMainScreen
@@ -2440,6 +2422,50 @@ class Translations$features$common$chooseRole$doctor$en {
   ///
   /// ar: 'إدارة المواعيد واستشارة المرضى.'
   String get description => 'Manage appointments and consult with patients.';
+}
+
+// Path: features.common.appointmentsManagement.appointmentDetailsScreen
+class Translations$features$common$appointmentsManagement$appointmentDetailsScreen$en {
+  Translations$features$common$appointmentsManagement$appointmentDetailsScreen$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Appointment Details'
+  ///
+  /// ar: 'تفاصيل الموعد'
+  String get title => _root.features.admin.appointmentDetailsScreen.title;
+
+  /// en: 'Patient'
+  ///
+  /// ar: 'المريض'
+  String get patient => _root.features.admin.appointmentDetailsScreen.patient;
+
+  /// en: 'Doctor'
+  ///
+  /// ar: 'الطبيب'
+  String get doctor => _root.features.admin.appointmentDetailsScreen.doctor;
+
+  /// en: 'Appointment'
+  ///
+  /// ar: 'الموعد'
+  String get appointment => _root.features.admin.appointmentDetailsScreen.appointment;
+
+  /// en: 'Date'
+  ///
+  /// ar: 'التاريخ'
+  String get date => _root.core.common.date;
+
+  /// en: 'Time'
+  ///
+  /// ar: 'الوقت'
+  String get time => _root.core.common.time;
+
+  /// en: 'Fee'
+  ///
+  /// ar: 'الرسوم'
+  String get fee => _root.core.common.fee;
 }
 
 // Path: features.patient.privacyPolicyScreen.sections

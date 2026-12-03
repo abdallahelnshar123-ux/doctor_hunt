@@ -15,6 +15,7 @@ class ScheduleTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var t = context.t;
     return Scaffold(
       backgroundColor: AppColors.transparent,
       body: Column(
@@ -53,30 +54,6 @@ class ScheduleTab extends StatelessWidget {
                     );
                   },
                 ),
-                // InkWell(
-                //   onTap: () {
-                //     context.read<DoctorScheduleBloc>().add(
-                //       const RefreshDoctorSchedule(),
-                //     );
-                //   },
-                //   borderRadius: BorderRadius.circular(8),
-                //   child: Container(
-                //     padding: const EdgeInsets.all(10),
-                //     decoration: BoxDecoration(
-                //       border: Border.all(color: AppColors.borderDefault),
-                //       borderRadius: BorderRadius.circular(8),
-                //     ),
-                //     child: Row(
-                //       children: [
-                //         const Icon(
-                //           Icons.refresh,
-                //           size: 20,
-                //           color: AppColors.textSecondary,
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
               ],
             ),
           ),

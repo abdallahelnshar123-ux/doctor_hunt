@@ -17,11 +17,13 @@ class WorkingHoursWidget extends StatelessWidget {
     required this.startTime,
     required this.endTime,
     required this.slotDuration,
+    this.onChanged,
   });
 
   final ObjectRef<WorkingHour> startTime;
   final ObjectRef<WorkingHour> endTime;
   final ObjectRef<SlotDuration> slotDuration;
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -58,16 +60,24 @@ class WorkingHoursWidget extends StatelessWidget {
               Expanded(
                 child: TimeDropDown(
                   initialSelection: startTime.value,
-                  onSelected: (value) => startTime.value = WorkingHour.values
-                      .firstWhere((element) => element.name == value),
+                  onSelected: (value) {
+                    startTime.value = WorkingHour.values.firstWhere(
+                      (element) => element.name == value,
+                    );
+                    onChanged?.call();
+                  },
                   title: t.features.doctor.doctorAvailabilityScreen.startTime,
                 ),
               ),
               Expanded(
                 child: TimeDropDown(
                   initialSelection: endTime.value,
-                  onSelected: (value) => endTime.value = WorkingHour.values
-                      .firstWhere((element) => element.name == value),
+                  onSelected: (value) {
+                    endTime.value = WorkingHour.values.firstWhere(
+                      (element) => element.name == value,
+                    );
+                    onChanged?.call();
+                  },
                   title: t.features.doctor.doctorAvailabilityScreen.endTime,
                 ),
               ),
@@ -75,8 +85,12 @@ class WorkingHoursWidget extends StatelessWidget {
           ),
           SlotDurationDropDown(
             initialSelection: slotDuration.value,
-            onSelected: (value) => slotDuration.value = SlotDuration.values
-                .firstWhere((element) => element.name == value),
+            onSelected: (value) {
+              slotDuration.value = SlotDuration.values.firstWhere(
+                (element) => element.name == value,
+              );
+              onChanged?.call();
+            },
             title: t.features.doctor.doctorAvailabilityScreen.slotDuration,
           ),
         ],

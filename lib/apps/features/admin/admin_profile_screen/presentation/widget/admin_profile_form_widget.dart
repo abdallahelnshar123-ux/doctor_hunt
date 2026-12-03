@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
 import 'package:doctor_hunt/apps/core/utils/validators.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_text_form_field.dart';
+import 'package:doctor_hunt/apps/core/widgets/profile_save_button.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/admin.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/app_user.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter/material.dart';
@@ -20,16 +20,25 @@ class AdminProfileFormWidget extends HookWidget {
     super.key,
     required this.user,
     required this.selectedImageNotifier,
+    required this.hasChanges,
+    required this.onSaveRef,
   });
 
   final AppUserEntity user;
   final ValueNotifier<File?> selectedImageNotifier;
+  final ValueNotifier<bool> hasChanges;
+  final ObjectRef<VoidCallback?> onSaveRef;
 
   @override
   Widget build(BuildContext context) {
     final nameController = useTextEditingController(text: user.name);
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final hasChanges = useValueNotifier<bool>(false);
+
+    onSaveRef.value = () => _onSavePressed(
+      context: context,
+      formKey: formKey,
+      nameController: nameController,
+    );
 
     useEffect(() {
       void checkForChanges() {
@@ -95,36 +104,13 @@ class AdminProfileFormWidget extends HookWidget {
             ],
           ),
           const SizedBox(height: 50),
-          ValueListenableBuilder<bool>(
+          ProfileSaveButton(
+            onPressed: () => _onSavePressed(
+              context: context,
+              formKey: formKey,
+              nameController: nameController,
+            ),
             valueListenable: hasChanges,
-            builder: (context, showButton, child) {
-              return Visibility(
-                visible: showButton,
-                child: CustomElevatedButton(
-                  backgroundColor: AppColors.brandPrimary,
-                  onPressed: () => _onSavePressed(
-                    context: context,
-                    formKey: formKey,
-                    nameController: nameController,
-                  ),
-                  child: Row(
-                    spacing: 8,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.check_rounded,
-                        color: AppColors.white,
-                        size: 20,
-                      ),
-                      Text(
-                        t.core.common.saveChanges,
-                        style: context.semiBold16.white.rubik,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
           ),
         ],
       ),

@@ -137,8 +137,10 @@ class AppointmentActionButtons extends StatelessWidget {
       backgroundColor: AppColors.white,
       borderSideColor: AppColors.brandPrimary,
       onPressed: () {
-        if (userRole == UserRoles.admin || userRole == UserRoles.doctor) {
+        if (userRole == UserRoles.admin) {
           AdminAppointmentDetailsRoute(appointment).push(context);
+        } else if (userRole == UserRoles.doctor) {
+          DoctorAppointmentDetailsRoute(appointment).push(context);
         } else {
           PatientAppointmentDetailsRoute(appointment).push(context);
         }

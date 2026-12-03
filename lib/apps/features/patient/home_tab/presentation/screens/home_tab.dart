@@ -65,7 +65,7 @@ class HomeTab extends StatelessWidget {
         child: TextButton.icon(
           icon: Icon(Icons.search),
           style: ButtonStyle(
-            alignment: .centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             fixedSize: WidgetStatePropertyAll(Size(context.width - 40, 65)),
             shape: WidgetStatePropertyAll(
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

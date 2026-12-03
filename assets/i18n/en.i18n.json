@@ -58,7 +58,11 @@
       "success": "Success",
       "error": "Error",
       "registered_successfully": "Registered Successfully, Please login.",
-      "profile_updated_successfully": "Profile updated successfully."
+      "profile_updated_successfully": "Profile updated successfully.",
+      "save": "Save",
+      "discard": "Discard",
+      "unsaved_changes": "Unsaved Changes",
+      "save_changes_confirmation": "Do you want to save your changes?"
     },
     "validators": {
       "this_field_is_required": "This field is required",
@@ -198,7 +202,16 @@
         "upcoming": "@:core.widgets.appointment.upcoming",
         "completed": "@:core.widgets.appointment.completed",
         "canceled": "@:core.widgets.appointment.canceled",
-        "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound"
+        "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound",
+        "appointment_details_screen": {
+          "title": "@:features.admin.appointmentDetailsScreen.title",
+          "patient": "@:features.admin.appointmentDetailsScreen.patient",
+          "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
+          "appointment": "@:features.admin.appointmentDetailsScreen.appointment",
+          "date": "@:core.common.date",
+          "time": "@:core.common.time",
+          "fee": "@:core.common.fee"
+        }
       },
       "specialties": {
         "specialty_added_successfully": "Specialty added successfully",
@@ -344,7 +357,7 @@
         "booking_details": "You booked an appointment with ${doctor} on ${date}, at ${time}",
         "done": "Done"
       },
-      "appointment_details_screen": {
+      "@appointment_details_screen": {
         "title": "@:features.admin.appointmentDetailsScreen.title",
         "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
         "appointment": "@:features.admin.appointmentDetailsScreen.appointment",

@@ -21,10 +21,14 @@ class DoctorProfileFormWidget extends HookWidget {
     super.key,
     required this.user,
     required this.selectedImageNotifier,
+    required this.hasChanges,
+    required this.onSaveRef,
   });
 
   final DoctorEntity user;
   final ValueNotifier<File?> selectedImageNotifier;
+  final ValueNotifier<bool> hasChanges;
+  final ObjectRef<VoidCallback?> onSaveRef;
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +39,25 @@ class DoctorProfileFormWidget extends HookWidget {
     final phoneController = useTextEditingController(text: user.phone ?? '');
     final bioController = useTextEditingController(text: user.bio ?? '');
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final hasChanges = useValueNotifier<bool>(false);
     final selectedSpecialty = useValueNotifier<SpecialtyModel>(user.specialty);
     final isActive = useValueNotifier<bool>(user.active);
     final clinicLat = useValueNotifier<double?>(user.latitude);
     final clinicLng = useValueNotifier<double?>(user.longitude);
     final clinicAddress = useValueNotifier<String?>(user.clinicAddress);
+
+    onSaveRef.value = () => _onSavePressed(
+      context: context,
+      formKey: formKey,
+      nameController: nameController,
+      phoneController: phoneController,
+      feeController: feeController,
+      bioController: bioController,
+      selectedSpecialty: selectedSpecialty,
+      isActive: isActive,
+      clinicLat: clinicLat,
+      clinicLng: clinicLng,
+      clinicAddress: clinicAddress,
+    );
 
     useEffect(() {
       void checkForChanges() {

@@ -58,7 +58,11 @@
       "success": "نجاح",
       "error": "خطأ",
       "registered_successfully": "تم التسجيل بنجاح، يرجى تسجيل الدخول.",
-      "profile_updated_successfully": "تم تحديث الملف الشخصي بنجاح."
+      "profile_updated_successfully": "تم تحديث الملف الشخصي بنجاح.",
+      "save": "حفظ",
+      "discard": "تجاهل",
+      "unsaved_changes": "تغييرات غير محفوظة",
+      "save_changes_confirmation": "هل تريد حفظ التغييرات؟"
     },
     "validators": {
       "this_field_is_required": "هذا الحقل مطلوب",
@@ -178,7 +182,7 @@
         ]
       },
       "choose_role": {
-        "title": "دكتور هانت",
+        "title": "Doctor Hunt",
         "role_selection": "اختر دورك",
         "patient": {
           "title": "مريض",
@@ -198,7 +202,16 @@
         "upcoming": "@:core.widgets.appointment.upcoming",
         "completed": "@:core.widgets.appointment.completed",
         "canceled": "@:core.widgets.appointment.canceled",
-        "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound"
+        "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound",
+        "appointment_details_screen": {
+          "title": "@:features.admin.appointmentDetailsScreen.title",
+          "patient": "@:features.admin.appointmentDetailsScreen.patient",
+          "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
+          "appointment": "@:features.admin.appointmentDetailsScreen.appointment",
+          "date": "@:core.common.date",
+          "time": "@:core.common.time",
+          "fee": "@:core.common.fee"
+        }
       },
       "specialties": {
         "specialty_added_successfully": "تمت إضافة التخصص بنجاح",
@@ -344,7 +357,7 @@
         "booking_details": "لقد حجزت موعداً مع ${doctor} في ${date}، الساعة ${time}",
         "done": "تم"
       },
-      "appointment_details_screen": {
+      "@appointment_details_screen": {
         "title": "@:features.admin.appointmentDetailsScreen.title",
         "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
         "appointment": "@:features.admin.appointmentDetailsScreen.appointment",

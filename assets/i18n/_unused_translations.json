@@ -27,6 +27,19 @@
       }
     },
     "features": {
+      "common": {
+        "appointments_management": {
+          "appointment_details_screen": {
+            "title": "@:features.admin.appointmentDetailsScreen.title",
+            "patient": "@:features.admin.appointmentDetailsScreen.patient",
+            "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
+            "appointment": "@:features.admin.appointmentDetailsScreen.appointment",
+            "date": "@:core.common.date",
+            "time": "@:core.common.time",
+            "fee": "@:core.common.fee"
+          }
+        }
+      },
       "patient": {
         "patient_profile_screen": {
           "personal_information": "Personal information",

@@ -18,7 +18,9 @@ class ScheduleDropdownWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var t = context.t;
     return DropdownMenuFormField<ScheduleFilter>(
+      key: ValueKey(LocaleSettings.currentLocale),
       textStyle: context.medium14.textTertiary.rubik,
       onSelected: (value) {
         if (value != null) onChanged(value);

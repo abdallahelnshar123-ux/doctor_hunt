@@ -7,9 +7,11 @@ import 'package:doctor_hunt/apps/core/utils/dialog_utils.dart';
 import 'package:doctor_hunt/apps/core/utils/snack_bar_utils.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_container_with_shadow.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_cached_network_image.dart';
+import 'package:doctor_hunt/apps/core/widgets/main_app_bar.dart';
+import 'package:doctor_hunt/apps/core/widgets/profile_save_button.dart';
+import 'package:doctor_hunt/apps/core/widgets/unsaved_changes_pop_scope.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/app_user.dart';
 import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/apps/features/doctor/doctor_avaiability_screen/controller/doctor_availability_bloc.dart';
 import 'package:doctor_hunt/apps/features/doctor/doctor_avaiability_screen/controller/doctor_availability_event.dart';
 import 'package:doctor_hunt/apps/features/doctor/doctor_avaiability_screen/controller/doctor_availability_state.dart';
@@ -17,9 +19,13 @@ import 'package:doctor_hunt/apps/features/doctor/widget/working_days_widget.dart
 import 'package:doctor_hunt/apps/features/doctor/widget/working_hours_widget.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/widgets/app_scaffold.dart';
 
 class DoctorAvailabilityScreen extends HookWidget {
   const DoctorAvailabilityScreen({
@@ -38,18 +44,69 @@ class DoctorAvailabilityScreen extends HookWidget {
     );
     final doctor = user is DoctorEntity ? user : null;
 
+    final initialWorkingDays = useMemoized(
+      () => (doctor?.availability?.workingDays ?? []).toSet(),
+    );
+    final initialStartTime = useMemoized(
+      () => doctor?.availability?.startTime ?? WorkingHour.values.first,
+    );
+    final initialEndTime = useMemoized(
+      () => doctor?.availability?.endTime ?? WorkingHour.values.first,
+    );
+    final initialSlotDuration = useMemoized(
+      () => doctor?.availability?.slotDuration ?? SlotDuration.values.first,
+    );
+
     final workingDays = useValueNotifier<List<WorkingDay>>(
       doctor?.availability?.workingDays ?? [],
     );
-    final startTime = useRef(
-      doctor?.availability?.startTime ?? WorkingHour.values.first,
-    );
-    final endTime = useRef(
-      doctor?.availability?.endTime ?? WorkingHour.values.first,
-    );
-    final slotDuration = useRef(
-      doctor?.availability?.slotDuration ?? SlotDuration.values.first,
-    );
+    final startTime = useRef(initialStartTime);
+    final endTime = useRef(initialEndTime);
+    final slotDuration = useRef(initialSlotDuration);
+    final hasChanges = useValueNotifier<bool>(false);
+
+    void checkForChanges() {
+      final isDaysChanged = !setEquals(
+        workingDays.value.toSet(),
+        initialWorkingDays,
+      );
+      final isStartTimeChanged = startTime.value != initialStartTime;
+      final isEndTimeChanged = endTime.value != initialEndTime;
+      final isSlotDurationChanged = slotDuration.value != initialSlotDuration;
+
+      hasChanges.value =
+          isDaysChanged ||
+          isStartTimeChanged ||
+          isEndTimeChanged ||
+          isSlotDurationChanged;
+    }
+
+    useEffect(() {
+      workingDays.addListener(checkForChanges);
+      return () => workingDays.removeListener(checkForChanges);
+    }, [workingDays]);
+
+    void handleSave() {
+      if (startTime.value.hour24 >= endTime.value.hour24) {
+        SnackBarUtils.showInfoSnackBar(
+          context: context,
+          message: t
+              .features
+              .doctor
+              .doctorAvailabilityScreen
+              .startTimeMustBeBeforeEndTime,
+        );
+        return;
+      }
+      context.read<DoctorAvailabilityBloc>().add(
+        UpdateAvailabilityConfigEvent(
+          workingDays: workingDays.value,
+          startTime: startTime.value,
+          endTime: endTime.value,
+          slotDuration: slotDuration.value,
+        ),
+      );
+    }
 
     return BlocListener<DoctorAvailabilityBloc, DoctorAvailabilityState>(
       listener: (context, state) {
@@ -62,204 +119,63 @@ class DoctorAvailabilityScreen extends HookWidget {
         }
         if (state is DoctorAvailabilitySuccess) {
           DialogUtils.hideLoading(context: context);
+          hasChanges.value = false;
           SnackBarUtils.showSuccessSnackBar(
             context: context,
-            message: t.features.doctor.doctorAvailabilityScreen.dataUpdatedSuccessfully,
+            message: t
+                .features
+                .doctor
+                .doctorAvailabilityScreen
+                .dataUpdatedSuccessfully,
           );
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted && context.canPop()) {
+              context.pop();
+            }
+          });
         }
         if (state is DoctorAvailabilityLoading) {
           DialogUtils.showLoading(context: context);
         }
       },
-      child: Scaffold(
-        appBar: showAppBar
-            ? AppBar(
-                title: Text(t.features.doctor.doctorAvailabilityScreen.title),
-                automaticallyImplyLeading: automaticallyImplyLeading,
-                centerTitle: true,
-              )
-            : null,
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            if (doctor != null)
-              _buildDoctorCard(doctor: doctor, context: context),
-            WorkingDaysWidget(workingDays: workingDays),
-            // _buildText(
-            //   context: context,
-            //   text: t.admin.doctorAvailabilityScreen.workingDays,
-            // ),
-            // _buildWorkingDaysWidget(context: context, workingDays: workingDays),
-            // _buildText(
-            //   context: context,
-            //   text: t.doctor.doctorAvailabilityScreen.workingHours,
-            // ),
-            // _buildDropDownGroup(
-            //   context: context,
-            //   startTime: startTime,
-            //   endTime: endTime,
-            //   slotDuration: slotDuration,
-            // ),
-            WorkingHoursWidget(
-              startTime: startTime,
-              endTime: endTime,
-              slotDuration: slotDuration,
-            ),
-            const SizedBox(height: 20),
-            CustomElevatedButton(
-              backgroundColor: AppColors.brandPrimary,
-              onPressed: () {
-                if (startTime.value.hour24 >= endTime.value.hour24) {
-                  SnackBarUtils.showInfoSnackBar(
-                    context: context,
-                    message:
-                        t.features.doctor.doctorAvailabilityScreen.startTimeMustBeBeforeEndTime,
-                  );
-                  return;
-                }
-                context.read<DoctorAvailabilityBloc>().add(
-                  UpdateAvailabilityConfigEvent(
-                    workingDays: workingDays.value,
-                    startTime: startTime.value,
-                    endTime: endTime.value,
-                    slotDuration: slotDuration.value,
-                  ),
-                );
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.check_rounded,
-                    color: AppColors.white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    t.core.common.saveChanges,
-                    style: context.semiBold16.white.rubik,
-                  ),
-                ],
+      child: UnsavedChangesPopScope(
+        hasChanges: hasChanges,
+        onSave: handleSave,
+        child: AppScaffold(
+          body: Column(
+            children: [
+              MainAppBar(
+                title: t.features.doctor.doctorAvailabilityScreen.title,
+                onPressed: () => Navigator.maybePop(context),
               ),
-            ),
-            const SizedBox(height: 80),
-          ],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    if (doctor != null)
+                      _buildDoctorCard(doctor: doctor, context: context),
+                    WorkingDaysWidget(workingDays: workingDays),
+                    WorkingHoursWidget(
+                      startTime: startTime,
+                      endTime: endTime,
+                      slotDuration: slotDuration,
+                      onChanged: checkForChanges,
+                    ),
+                    const SizedBox(height: 20),
+                    ProfileSaveButton(
+                      onPressed: handleSave,
+                      valueListenable: hasChanges,
+                    ),
+                    // const SizedBox(height: 80),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-
-  // Widget _buildDropDownGroup({
-  //   required BuildContext context,
-  //   required ObjectRef<WorkingHour> startTime,
-  //   required ObjectRef<WorkingHour> endTime,
-  //   required ObjectRef<SlotDuration> slotDuration,
-  // }) {
-  //   return AppContainerWithShadow(
-  //     padding: const EdgeInsets.all(15),
-  //     decoration: BoxDecoration(
-  //       color: AppColors.white,
-  //       borderRadius: BorderRadius.circular(16),
-  //     ),
-  //     child: Column(
-  //       spacing: 10,
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Row(
-  //           spacing: 10,
-  //           children: [
-  //             Expanded(
-  //               child: TimeDropDown(
-  //                 initialSelection: startTime.value,
-  //                 onSelected: (value) => startTime.value = WorkingHour.values
-  //                     .firstWhere((element) => element.name == value),
-  //                 title: t.doctor.doctorAvailabilityScreen.startTime,
-  //               ),
-  //             ),
-  //             Expanded(
-  //               child: TimeDropDown(
-  //                 initialSelection: endTime.value,
-  //                 onSelected: (value) => endTime.value = WorkingHour.values
-  //                     .firstWhere((element) => element.name == value),
-  //                 title: t.doctor.doctorAvailabilityScreen.endTime,
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //         SlotDurationDropDown(
-  //           initialSelection: slotDuration.value,
-  //           onSelected: (value) => slotDuration.value = SlotDuration.values
-  //               .firstWhere((element) => element.name == value),
-  //           title: t.doctor.doctorAvailabilityScreen.slotDuration,
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Widget _buildDivider() {
-  //   return const Divider(color: AppColors.bgSurfaceLight, height: 5);
-  // }
-
-  // Widget _buildWorkingDaysWidget({
-  //   required BuildContext context,
-  //   required ValueNotifier<List<WorkingDay>> workingDays,
-  // }) {
-  //   return AppContainerWithShadow(
-  //     padding: const EdgeInsets.all(15),
-  //     decoration: BoxDecoration(
-  //       color: AppColors.white,
-  //       borderRadius: BorderRadius.circular(16),
-  //     ),
-  //     child: ListView.separated(
-  //       physics: const NeverScrollableScrollPhysics(),
-  //       shrinkWrap: true,
-  //       itemBuilder: (context, index) {
-  //         final day = WorkingDay.values[index];
-  //         return ValueListenableBuilder(
-  //           valueListenable: workingDays,
-  //           builder: (context, workingDaysValue, child) {
-  //             final bool isActive = workingDaysValue.contains(day);
-  //             return ListTile(
-  //               leading: Container(
-  //                 padding: const EdgeInsets.all(7),
-  //                 decoration: BoxDecoration(
-  //                   color: isActive
-  //                       ? AppColors.brandPrimary8
-  //                       : AppColors.borderDefault,
-  //                   borderRadius: BorderRadius.circular(8),
-  //                 ),
-  //                 child: Icon(
-  //                   Icons.calendar_month_outlined,
-  //                   color: isActive
-  //                       ? AppColors.brandPrimary
-  //                       : AppColors.textSecondary,
-  //                 ),
-  //               ),
-  //               title: Text(day.name),
-  //               titleTextStyle: isActive
-  //                   ? context.semiBold14.textPrimary.rubik
-  //                   : context.semiBold14.textSecondary.rubik,
-  //               trailing: Switch(
-  //                 value: isActive,
-  //                 onChanged: (val) {
-  //                   final newList = List<WorkingDay>.from(workingDaysValue);
-  //                   val ? newList.add(day) : newList.remove(day);
-  //                   workingDays.value = newList;
-  //                 },
-  //                 activeThumbColor: AppColors.white,
-  //                 activeTrackColor: AppColors.brandPrimary,
-  //               ),
-  //               contentPadding: EdgeInsets.zero,
-  //             );
-  //           },
-  //         );
-  //       },
-  //       separatorBuilder: (context, index) => _buildDivider(),
-  //       itemCount: WorkingDay.values.length,
-  //     ),
-  //   );
-  // }
 
   Widget _buildDoctorCard({
     required DoctorEntity doctor,
@@ -332,11 +248,4 @@ class DoctorAvailabilityScreen extends HookWidget {
       ),
     );
   }
-
-  // Widget _buildText({required BuildContext context, required String text}) {
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(vertical: 15),
-  //     child: Text(text, style: context.bold14.textTertiary.rubik),
-  //   );
-  // }
 }

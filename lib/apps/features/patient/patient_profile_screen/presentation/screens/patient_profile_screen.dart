@@ -19,6 +19,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../../../core/widgets/main_app_bar.dart';
 import '../../../../../core/widgets/main_profile_avatar_widget.dart';
+import '../../../../../core/widgets/unsaved_changes_pop_scope.dart';
 import '../../../../common/auth/domain/entity/user/app_user.dart';
 import '../widget/patient_profile_form_widget.dart';
 
@@ -30,6 +31,8 @@ class PatientProfileScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final selectedImageNotifier = useState<File?>(null);
+    final hasChanges = useValueNotifier<bool>(false);
+    final onSaveRef = useRef<VoidCallback?>(null);
 
     return BlocListener<UserBloc, UserState>(
       listener: (context, state) {
@@ -37,6 +40,7 @@ class PatientProfileScreen extends HookWidget {
           DialogUtils.showLoading(context: context);
         } else if (state is UserDetailsUpdateSuccessState) {
           DialogUtils.hideLoading(context: context);
+          hasChanges.value = false;
           DialogUtils.showMessage(
             context: context,
             message: t.core.dialogs.profileUpdatedSuccessfully,
@@ -56,41 +60,48 @@ class PatientProfileScreen extends HookWidget {
           );
         }
       },
-      child: AppScaffold(
-        body: Column(
-          children: [
-            MainAppBar(
-              backgroundColor: AppColors.brandPrimary,
-              title: t.features.patient.patientProfileScreen.title,
-              titleStyle: context.bold18.white.rubik,
-            ),
-            MainProfileAvatarWidget(
-              user: user,
-              selectedImageNotifier: selectedImageNotifier,
-              onCameraTap: () async {
-                final result = await getIt<UserRepository>().pickUserImage();
-                result.fold(
-                  (failure) {
-                    if (failure is! CancelledByUserFailure) {
-                      SnackBarUtils.showErrorSnackBar(
-                        context: context,
-                        message: failure.toLocalizedMessage(),
-                      );
-                    }
-                  },
-                  (image) {
-                    selectedImageNotifier.value = image;
-                  },
-                );
-              },
-            ),
-            Expanded(
-              child: PatientProfileFormWidget(
+      child: UnsavedChangesPopScope(
+        hasChanges: hasChanges,
+        onSave: () => onSaveRef.value?.call(),
+        child: AppScaffold(
+          body: Column(
+            children: [
+              MainAppBar(
+                backgroundColor: AppColors.brandPrimary,
+                title: t.features.patient.patientProfileScreen.title,
+                titleStyle: context.bold18.white.rubik,
+                onPressed: () => Navigator.maybePop(context),
+              ),
+              MainProfileAvatarWidget(
                 user: user,
                 selectedImageNotifier: selectedImageNotifier,
+                onCameraTap: () async {
+                  final result = await getIt<UserRepository>().pickUserImage();
+                  result.fold(
+                    (failure) {
+                      if (failure is! CancelledByUserFailure) {
+                        SnackBarUtils.showErrorSnackBar(
+                          context: context,
+                          message: failure.toLocalizedMessage(),
+                        );
+                      }
+                    },
+                    (image) {
+                      selectedImageNotifier.value = image;
+                    },
+                  );
+                },
               ),
-            ),
-          ],
+              Expanded(
+                child: PatientProfileFormWidget(
+                  user: user,
+                  selectedImageNotifier: selectedImageNotifier,
+                  hasChanges: hasChanges,
+                  onSaveRef: onSaveRef,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

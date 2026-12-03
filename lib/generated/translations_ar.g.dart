@@ -239,6 +239,14 @@ class _Translations$core$dialogs$ar extends Translations$core$dialogs$en {
   String get registeredSuccessfully => 'تم التسجيل بنجاح، يرجى تسجيل الدخول.';
   @override
   String get profileUpdatedSuccessfully => 'تم تحديث الملف الشخصي بنجاح.';
+  @override
+  String get save => 'حفظ';
+  @override
+  String get discard => 'تجاهل';
+  @override
+  String get unsavedChanges => 'تغييرات غير محفوظة';
+  @override
+  String get saveChangesConfirmation => 'هل تريد حفظ التغييرات؟';
 }
 
 // Path: core.validators
@@ -396,9 +404,6 @@ class _Translations$features$patient$ar extends Translations$features$patient$en
   @override
   late final _Translations$features$patient$appointmentSuccessDialog$ar appointmentSuccessDialog =
       _Translations$features$patient$appointmentSuccessDialog$ar._(_root);
-  @override
-  late final _Translations$features$patient$appointmentDetailsScreen$ar appointmentDetailsScreen =
-      _Translations$features$patient$appointmentDetailsScreen$ar._(_root);
 }
 
 // Path: features.doctor
@@ -593,7 +598,7 @@ class _Translations$features$common$chooseRole$ar extends Translations$features$
 
   // Translations
   @override
-  String get title => 'دكتور هانت';
+  String get title => 'Doctor Hunt';
   @override
   String get roleSelection => 'اختر دورك';
   @override
@@ -621,6 +626,9 @@ class _Translations$features$common$appointmentsManagement$ar extends Translatio
   String get canceled => _root.core.widgets.appointment.canceled;
   @override
   String get noAppointmentsFound => _root.core.widgets.appointment.noAppointmentsFound;
+  @override
+  late final _Translations$features$common$appointmentsManagement$appointmentDetailsScreen$ar appointmentDetailsScreen =
+      _Translations$features$common$appointmentsManagement$appointmentDetailsScreen$ar._(_root);
 }
 
 // Path: features.common.specialties
@@ -850,27 +858,6 @@ class _Translations$features$patient$appointmentSuccessDialog$ar extends Transla
       'لقد حجزت موعداً مع ${Doctor} في ${Date}، الساعة ${Time}';
   @override
   String get done => 'تم';
-}
-
-// Path: features.patient.appointmentDetailsScreen
-class _Translations$features$patient$appointmentDetailsScreen$ar extends Translations$features$patient$appointmentDetailsScreen$en {
-  _Translations$features$patient$appointmentDetailsScreen$ar._(TranslationsAr root) : this._root = root, super.internal(root);
-
-  final TranslationsAr _root; // ignore: unused_field
-
-  // Translations
-  @override
-  String get title => _root.features.admin.appointmentDetailsScreen.title;
-  @override
-  String get doctor => _root.features.admin.appointmentDetailsScreen.doctor;
-  @override
-  String get appointment => _root.features.admin.appointmentDetailsScreen.appointment;
-  @override
-  String get date => _root.core.common.date;
-  @override
-  String get time => _root.core.common.time;
-  @override
-  String get fee => _root.core.common.fee;
 }
 
 // Path: features.doctor.doctorMainScreen
@@ -1384,6 +1371,30 @@ class _Translations$features$common$chooseRole$doctor$ar extends Translations$fe
   String get title => 'طبيب';
   @override
   String get description => 'إدارة المواعيد واستشارة المرضى.';
+}
+
+// Path: features.common.appointmentsManagement.appointmentDetailsScreen
+class _Translations$features$common$appointmentsManagement$appointmentDetailsScreen$ar
+    extends Translations$features$common$appointmentsManagement$appointmentDetailsScreen$en {
+  _Translations$features$common$appointmentsManagement$appointmentDetailsScreen$ar._(TranslationsAr root) : this._root = root, super.internal(root);
+
+  final TranslationsAr _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => _root.features.admin.appointmentDetailsScreen.title;
+  @override
+  String get patient => _root.features.admin.appointmentDetailsScreen.patient;
+  @override
+  String get doctor => _root.features.admin.appointmentDetailsScreen.doctor;
+  @override
+  String get appointment => _root.features.admin.appointmentDetailsScreen.appointment;
+  @override
+  String get date => _root.core.common.date;
+  @override
+  String get time => _root.core.common.time;
+  @override
+  String get fee => _root.core.common.fee;
 }
 
 // Path: features.patient.privacyPolicyScreen.sections

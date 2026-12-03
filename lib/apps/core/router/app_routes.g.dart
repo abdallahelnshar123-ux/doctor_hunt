@@ -17,6 +17,7 @@ List<RouteBase> get $appRoutes => [
   $doctorMainRoute,
   $adminAppointmentDetailsRoute,
   $patientAppointmentDetailsRoute,
+  $doctorAppointmentDetailsRoute,
   $addDoctorRoute,
   $onboardingRoute,
   $chooseRoleRoute,
@@ -297,6 +298,38 @@ mixin $PatientAppointmentDetailsRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/patient_appointment_details');
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+RouteBase get $doctorAppointmentDetailsRoute => GoRouteData.$route(
+  path: '/doctor_appointment_details',
+  hasOverriddenOnExit: false,
+  factory: $DoctorAppointmentDetailsRoute._fromState,
+);
+
+mixin $DoctorAppointmentDetailsRoute on GoRouteData {
+  static DoctorAppointmentDetailsRoute _fromState(GoRouterState state) =>
+      DoctorAppointmentDetailsRoute(state.extra as Appointment);
+
+  DoctorAppointmentDetailsRoute get _self =>
+      this as DoctorAppointmentDetailsRoute;
+
+  @override
+  String get location => GoRouteData.$location('/doctor_appointment_details');
 
   @override
   void go(BuildContext context) => context.go(location, extra: _self.$extra);
