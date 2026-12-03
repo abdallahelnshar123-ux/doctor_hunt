@@ -1,0 +1,230 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:doctor_hunt/apps/core/constants/firestore_constants.dart';
+import 'package:doctor_hunt/apps/core/data/models/doctor/doctor_availability_dto.dart';
+import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
+import 'package:doctor_hunt/apps/core/exceptions/firebase_exception_mapper.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/dto/user/doctor_dto.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/user_roles.dart';
+import 'package:doctor_hunt/apps/features/doctor/data/data_source/remote/doctor_remote_data_source.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:injectable/injectable.dart';
+
+@LazySingleton(as: DoctorRemoteDataSource)
+class DoctorRemoteDataSourceImpl implements DoctorRemoteDataSource {
+  final FirebaseFirestore _firebaseFirestore;
+
+  DoctorRemoteDataSourceImpl(this._firebaseFirestore);
+
+  CollectionReference<DoctorDto> _getUsersCollection() {
+    return _firebaseFirestore
+        .collection(FirestoreConstants.usersCollection)
+        .withConverter<DoctorDto>(
+          fromFirestore: (snapshot, options) {
+            final data = snapshot.data();
+            if (data == null) {
+              throw const ServerException(message: 'server_error');
+            }
+            final map = Map<String, dynamic>.from(data);
+            if (!map.containsKey(FirestoreConstants.id) ||
+                map[FirestoreConstants.id] == null ||
+                (map[FirestoreConstants.id] as String).isEmpty) {
+              map[FirestoreConstants.id] = snapshot.id;
+            }
+            return DoctorDto.fromJson(map);
+          },
+          toFirestore: (doctor, options) => doctor.toJson(),
+        );
+  }
+
+  @override
+  Future<void> addDoctor({
+    required DoctorDto doctor,
+    required String password,
+  }) async {
+    FirebaseApp? secondaryApp;
+    try {
+      final appName =
+          'DoctorCreationApp_${DateTime.now().millisecondsSinceEpoch}';
+      secondaryApp = await Firebase.initializeApp(
+        name: appName,
+        options: Firebase.app().options,
+      );
+
+      final auth = FirebaseAuth.instanceFor(app: secondaryApp);
+
+      final credential = await auth.createUserWithEmailAndPassword(
+        email: doctor.email,
+        password: password,
+      );
+
+      final uid = credential.user!.uid;
+
+      final completeDoctor = doctor.copyWith(id: uid);
+
+      try {
+        await _getUsersCollection().doc(uid).set(completeDoctor);
+      } catch (_) {
+        try {
+          await credential.user?.delete();
+        } catch (_) {}
+        rethrow;
+      }
+
+      try {
+        await auth.signOut();
+      } catch (_) {}
+    } on FirebaseAuthException catch (e) {
+      throw e.toAuthAppException();
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    } finally {
+      if (secondaryApp != null) {
+        try {
+          await secondaryApp.delete();
+        } catch (_) {}
+      }
+    }
+  }
+
+  @override
+  Future<DoctorDto> getDoctorById(String doctorId) async {
+    try {
+      final userDoc = await _getUsersCollection().doc(doctorId).get();
+      final data = userDoc.data();
+      if (userDoc.exists && data != null) {
+        return data;
+      }
+
+      throw const NotFoundException();
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+
+  @override
+  Stream<List<DoctorDto>> getDoctorsStreamForAdmin() {
+    return _getUsersCollection()
+        .where(FirestoreConstants.role, isEqualTo: UserRoles.doctor.name)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList())
+        .handleError((error) {
+          if (error is FirebaseException) {
+            throw error.toFirestoreAppException();
+          } else if (error is SocketException) {
+            throw const NetworkException(message: 'no_internet');
+          }
+          throw UnexpectedException(message: error.toString());
+        });
+  }
+
+  @override
+  Stream<List<DoctorDto>> getDoctorsStreamForPatient() {
+    return _getUsersCollection()
+        .where(FirestoreConstants.role, isEqualTo: UserRoles.doctor.name)
+        .where(FirestoreConstants.active, isEqualTo: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => doc.data())
+              .where((doctor) => doctor.disabled == false)
+              .toList(),
+        )
+        .handleError((error) {
+          if (error is FirebaseException) {
+            throw error.toFirestoreAppException();
+          } else if (error is SocketException) {
+            throw const NetworkException(message: 'no_internet');
+          }
+          throw UnexpectedException(message: error.toString());
+        });
+  }
+
+  @override
+  Future<void> updateDoctorActiveStatus({
+    required String doctorId,
+    required bool active,
+  }) async {
+    try {
+      await _firebaseFirestore
+          .collection(FirestoreConstants.usersCollection)
+          .doc(doctorId)
+          .update({FirestoreConstants.active: active});
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateDoctorDisabledStatus({
+    required String doctorId,
+    required bool disabled,
+  }) async {
+    try {
+      await _firebaseFirestore
+          .collection(FirestoreConstants.usersCollection)
+          .doc(doctorId)
+          .update({FirestoreConstants.disabled: disabled});
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateDoctorDetails(DoctorDto doctor) async {
+    try {
+      await _getUsersCollection().doc(doctor.id).set(doctor);
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateAvailability({
+    required String doctorId,
+    required DoctorAvailabilityDto availability,
+  }) async {
+    try {
+      await _firebaseFirestore
+          .collection(FirestoreConstants.usersCollection)
+          .doc(doctorId)
+          .update({
+            FirestoreConstants.availability: availability.toFireStore(),
+          });
+    } on FirebaseException catch (e) {
+      throw e.toFirestoreAppException();
+    } on SocketException {
+      throw const NetworkException(message: 'no_internet');
+    } catch (e) {
+      if (e is AppException) rethrow;
+      throw UnexpectedException(message: e.toString());
+    }
+  }
+}

@@ -1,118 +1,560 @@
-{
-  "auth": {
-    "welcomeBack": "Welcome back",
-    "authSubtitle": "You can search course, apply course and find scholarship for abroad studies",
-    "adminSubtitle": "Login to your admin account",
-    "forgotPassword": "Forgot password",
-    "noAccount": "Don’t have an account? Join us",
-    "login": "Login",
-    "joinUs": "Join us to start searching",
-    "haveAccount": "Have an account? Log in",
-    "agreeTerms": "I agree with the Terms of Service & Privacy Policy",
-    "signUp": "Sign up",
-    "email": "email",
-    "username": "username",
-    "password": "Password",
-    "google": "Google",
-    "facebook": "Facebook"
-  },
-  "onboarding": {
-    "next": "Next",
-    "skip": "Skip",
-    "getStarted": "Get Started",
-    "page1": {
-      "title": "Find Trusted Doctors",
-      "subtitle": "Find trusted doctors near you. Get the care you need from experienced professionals."
+﻿{
+  "core": {
+    "common": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "am": "AM",
+      "pm": "PM",
+      "min": "Min.",
+      "weekdays": [
+        "Su",
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "name": "Name",
+      "full_name": "Full Name",
+      "email": "Email",
+      "password": "Password",
+      "phone": "Phone",
+      "phone_number": "Phone Number",
+      "specialty": "Specialty",
+      "consultation_fee": "Consultation fee",
+      "date": "Date",
+      "time": "Time",
+      "fee": "Fee",
+      "fee_value": "$ ${fee}",
+      "active": "Active",
+      "inactive": "Inactive",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "all": "All",
+      "dash": "-",
+      "save_changes": "Save Changes",
+      "logout": "Logout",
+      "change_password": "Change Password",
+      "app_information": "App Information",
+      "build_version": "Build Version",
+      "app_version_val": "v1.0.0",
+      "english": "English",
+      "arabic": "Arabic",
+      "see_all": "See all",
+      "search": "search....",
+      "view_details": "View Details",
+      "data_updated_successfully": "Data was updated successfully",
+      "logout_confirmation": "Are you sure you want to logout?",
+      "doctor_bio": "About Doctor",
+      "doctor_bio_hint": "Write a brief summary of your qualifications and medical experience...",
+      "words_remaining": "${count} words remaining",
+      "words_count": "${current} / ${max} words"
     },
-    "page2": {
-      "title": "Choose Best Doctors",
-      "subtitle": "Explore doctors based on your needs. Choose the one that’s right for you."
+    "dialogs": {
+      "ok": "Ok",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "success": "Success",
+      "error": "Error",
+      "registered_successfully": "Registered Successfully, Please login.",
+      "profile_updated_successfully": "Profile updated successfully.",
+      "save": "Save",
+      "discard": "Discard",
+      "unsaved_changes": "Unsaved Changes",
+      "save_changes_confirmation": "Do you want to save your changes?"
     },
-    "page3": {
-      "title": "Easy Appointments",
-      "subtitle": "Book your appointment in just a few taps. Choose a time that works best for you."
+    "validators": {
+      "this_field_is_required": "This field is required",
+      "email_is_required": "Email is required",
+      "invalid_email_format": "Invalid email format",
+      "password_is_required": "Password is required",
+      "confirm_password_is_required": "Confirm password is required",
+      "passwords_do_not_match": "Passwords do not match",
+      "phone_is_required": "Phone number is required",
+      "invalid_phone_number": "Invalid phone number",
+      "password_must_be_at_least_6_characters": "Password must be at least 6 characters",
+      "bio_is_required": "Bio is required",
+      "bio_too_short": "Bio must be at least ${min} words",
+      "bio_too_long": "Bio cannot exceed ${max} words"
+    },
+    "errors": {
+      "no_account_associated": "No account associated with this email",
+      "account_disabled": "Account is disabled. Please contact the administrator.",
+      "some_thing_went_wrong": "Some thing went wrong",
+      "server_error": "Server error",
+      "no_internet": "No internet",
+      "email_or_password_is_incorrect": "The email or password is incorrect",
+      "email_address_already_in_use_by_another_account": "The email address is already in use by another account",
+      "user_not_authenticated": "User isn't Authenticated",
+      "user_not_logged_in": "User not logged in",
+      "error_while_adding_doctor_please_try_again_later": "Error while adding doctor please try again later",
+      "error_while_updating_doctor_please_try_again_later": "Error while updating doctor please try again later",
+      "failed_to_fetch_appointments": "Failed to fetch appointments ${E}",
+      "failed_to_book_appointment": "Failed to book appointment ${E}",
+      "failed_to_update_appointment_status": "Failed to update appointment status ${E}",
+      "slot_already_booked": "This time slot is already booked. Please choose another slot.",
+      "cancelled_by_user": "Cancelled by user",
+      "photo_permission_required": "Photo permission is required to select an image",
+      "weak_password": "Password is too weak. Please choose a stronger password.",
+      "too_many_requests": "Too many attempts. Please try again later.",
+      "permission_denied": "You do not have permission to perform this action.",
+      "already_exists": "This record already exists.",
+      "review_already_submitted": "You have already reviewed this appointment.",
+      "appointment_not_completed": "Only completed appointments can be reviewed."
+    },
+    "widgets": {
+      "appointment": {
+        "upcoming": "Upcoming",
+        "completed": "Completed",
+        "canceled": "Canceled",
+        "appointment_date": "Appointment date",
+        "appointment_time": "Appointment time",
+        "consultation_fee": "@:core.common.consultationFee",
+        "fee_value": "@:core.common.feeValue",
+        "cancel_appointment": "Cancel Appointment",
+        "rate_doctor": "Rate Doctor",
+        "mark_as_completed": "Mark as completed",
+        "view_details": "@:core.common.viewDetails",
+        "tab_to_write_review": "Tab to write a review",
+        "you_must_select_at_least_one_star": "You must select at least one star",
+        "no_appointments_found": "No Appointments Found"
+      },
+      "status_switch_tile": {
+        "account_status": "Account Status",
+        "enabled": "@:core.common.enabled",
+        "disabled": "@:core.common.disabled"
+      },
+      "language_picker": {
+        "language": "Language",
+        "english": "@:core.common.english",
+        "arabic": "@:core.common.arabic"
+      }
     }
   },
-  "chooseRole": {
-    "title": "Doctor Hunt",
-    "roleSelection": "Choose your role",
+  "features": {
+    "common": {
+      "auth": {
+        "welcome_back": "Welcome back",
+        "auth_subtitle": "You can search course, apply course and find scholarship for abroad studies",
+        "admin_subtitle": "Login to your admin account",
+        "doctor_subtitle": "Login to your doctor account",
+        "login": "Login",
+        "sign_up": "Sign up",
+        "join_us": "Join us to start searching",
+        "have_account": "Have an account? Log in",
+        "no_account": "Don’t have an account? Join us",
+        "forgot_password": "Forgot password",
+        "username": "username",
+        "email": "@:core.common.email",
+        "password": "@:core.common.password",
+        "google": "Google",
+        "agree_terms": "I agree with the Terms of Service & Privacy Policy",
+        "you_must_agree_to_terms": "you must agree with the Terms of Service & Privacy Policy",
+        "forgot_password_screen": {
+          "title": "Forgot Password",
+          "email": "@:core.common.email",
+          "description": "Enter your email address and we'll send you a link to reset your password.",
+          "send_link": "Send Link",
+          "success_dialog_message": "We've sent you an email to reset your password. Please check your inbox or spam folder."
+        }
+      },
+      "onboarding": {
+        "next": "Next",
+        "skip": "Skip",
+        "get_started": "Get Started",
+        "pages(interface=PageData)": [
+          {
+            "title": "Find Trusted Doctors",
+            "subtitle": "Find trusted doctors near you. Get the care you need from experienced professionals.",
+            "imagePath": "assets/images/on_boarding1.png"
+          },
+          {
+            "title": "Choose Best Doctors",
+            "subtitle": "Explore doctors based on your needs. Choose the one that’s right for you.",
+            "imagePath": "assets/images/on_boarding2.png"
+          },
+          {
+            "title": "Easy Appointments",
+            "subtitle": "Book your appointment in just a few taps. Choose a time that works best for you.",
+            "imagePath": "assets/images/on_boarding3.png"
+          }
+        ]
+      },
+      "choose_role": {
+        "title": "Doctor Hunt",
+        "role_selection": "Choose your role",
+        "patient": {
+          "title": "Patient",
+          "description": "Book appointments and consult with doctors."
+        },
+        "admin": {
+          "title": "Admin",
+          "description": "Manage doctors and app settings."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "description": "Manage appointments and consult with patients."
+        }
+      },
+      "appointments_management": {
+        "title": "Appointments",
+        "upcoming": "@:core.widgets.appointment.upcoming",
+        "completed": "@:core.widgets.appointment.completed",
+        "canceled": "@:core.widgets.appointment.canceled",
+        "no_appointments_found": "@:core.widgets.appointment.noAppointmentsFound",
+        "appointment_details_screen": {
+          "title": "@:features.admin.appointmentDetailsScreen.title",
+          "patient": "@:features.admin.appointmentDetailsScreen.patient",
+          "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
+          "appointment": "@:features.admin.appointmentDetailsScreen.appointment",
+          "date": "@:core.common.date",
+          "time": "@:core.common.time",
+          "fee": "@:core.common.fee"
+        }
+      },
+      "specialties": {
+        "specialty_added_successfully": "Specialty added successfully",
+        "specialty_updated_successfully": "Specialty updated successfully"
+      }
+    },
     "patient": {
-      "title": "Patient",
-      "description": "Book appointments and consult with doctors."
+      "main_screen": {
+        "home": "Home",
+        "settings": "Settings",
+        "appointments": "@:features.common.appointmentsManagement.title",
+        "favourite": "Favourite"
+      },
+      "home_tab": {
+        "welcome": "Hi ${name}",
+        "find_doctor": "Find Your Doctor",
+        "popular_doctors": "Popular Doctors",
+        "favourite_doctors": "Favourite Doctors",
+        "top_rated_doctors": "Top Rated Doctors",
+        "see_all": "@:core.common.seeAll",
+        "search": "@:core.common.search"
+      },
+      "favourite_tab": {
+        "title": "@:features.patient.homeTab.favouriteDoctors",
+        "no_favourite_doctors_match_search": "No Favourite Doctors Match Search ",
+        "no_favourite_doctors_description": "You haven't added any doctors to your favourites yet."
+      },
+      "settings_tab": {
+        "title": "Settings",
+        "account_settings": "Account Settings",
+        "change_password": "@:core.common.changePassword",
+        "notifications": "Notifications",
+        "privacy_policy": "Privacy Policy",
+        "more_options": "More Options",
+        "language": "@:core.widgets.languagePicker.language",
+        "build_version": "@:core.common.buildVersion",
+        "v1_0_0": "@:core.common.appVersionVal",
+        "logout": "@:core.common.logout",
+        "logout_confirmation": "@:core.common.logoutConfirmation"
+      },
+      "patient_profile_screen": {
+        "title": "Profile",
+        "personal_information": "Personal information",
+        "name": "@:core.common.name",
+        "phone": "@:core.common.phone",
+        "add_phone_number": "Add phone number",
+        "data_updated_successfully": "@:core.common.dataUpdatedSuccessfully"
+      },
+      "privacy_policy_screen": {
+        "title": "Privacy Policy",
+        "last_updated": "Last updated: October 2026",
+        "introduction": "Doctor Hunt respects your privacy and is committed to protecting your personal and medical data. This Privacy Policy outlines how we collect, use, and protect your information when using our app.",
+        "sections": {
+          "information_we_collect": {
+            "title": "1. Information We Collect",
+            "description": "We collect information required to provide doctor booking and healthcare management services:",
+            "bullets": [
+              "Personal Identification: Name, email address, and phone number.",
+              "Appointment Data: Selected doctors, appointment dates, times, and booking status.",
+              "Medical Details: Basic consultation preferences and patient notes shared for appointments.",
+              "Account & Technical Data: User role (Patient, Doctor, Admin) and system log data."
+            ]
+          },
+          "how_we_use_information": {
+            "title": "2. How We Use Your Information",
+            "description": "Your information is used strictly to deliver and improve our healthcare services:",
+            "bullets": [
+              "Facilitating doctor searches, appointment scheduling, and management.",
+              "Sending appointment reminders and account updates.",
+              "Ensuring secure login and authentication.",
+              "Enhancing app performance and customer support experience."
+            ]
+          },
+          "data_security": {
+            "title": "3. Data Security & Storage",
+            "description": "We take the security of your health and personal data seriously:",
+            "bullets": [
+              "Data is stored securely using encrypted cloud database infrastructure.",
+              "Access controls restrict administrative and medical data to authorized users only.",
+              "We regularly update our security practices to protect against unauthorized access."
+            ]
+          },
+          "third_party_services": {
+            "title": "4. Third-Party Services",
+            "description": "We integrate trusted third-party services to ensure optimal performance:",
+            "bullets": [
+              "Firebase: Used for secure user authentication and cloud database management.",
+              "Cloudinary: Used for secure storage and delivery of profile and doctor images.",
+              "We never sell, trade, or rent your personal data to third parties for marketing purposes."
+            ]
+          },
+          "your_rights": {
+            "title": "5. Your Rights & Control",
+            "description": "You have full control over your personal data within Doctor Hunt:",
+            "bullets": [
+              "View and update your personal profile information at any time.",
+              "Manage notification settings and reminders.",
+              "Request account deletion or data erasure by contacting support."
+            ]
+          },
+          "contact_us": {
+            "title": "6. Contact Us",
+            "description": "If you have any questions or concerns regarding this Privacy Policy or your data protection, please contact us at support@doctorhunt.com."
+          }
+        }
+      },
+      "doctor_details_screen": {
+        "title": "Doctor Details",
+        "find_doctors": "Find Doctors",
+        "about_doctor": "@:core.common.doctorBio",
+        "no_bio_available": "No biography provided yet.",
+        "book_now": "Book now",
+        "services": "Services",
+        "services_list": [
+          "Patient care should be the number one priority.",
+          "If you run your practice you know how frustrating.",
+          "That’s why some of appointment reminder system."
+        ],
+        "running": "Running",
+        "ongoing": "Ongoing",
+        "patient": "Patient",
+        "experience": "${years} Years experience",
+        "patient_stories": "${count} Patient Stories",
+        "next_available": "Next Available",
+        "tomorrow": "@:core.common.tomorrow",
+        "price_per_hour": "${price}/ hours",
+        "doctor_name": "@:core.common.name",
+        "tooth_dentist": "Tooth Dentist"
+      },
+      "select_time_screen": {
+        "title": "Select Time",
+        "no_slots_available": "No slots available",
+        "slot_available": "${number} Slot available",
+        "morning_slots": "Morning ${number} Slots",
+        "afternoon_slots": "Afternoon ${number} Slots",
+        "evening_slots": "Evening ${number} Slots",
+        "confirm": "@:core.dialogs.confirm",
+        "you_must_select_appointment_time": "You must select appointment time"
+      },
+      "appointment_success_dialog": {
+        "thank_you": "Thank You !",
+        "success": "Your Appointment Successful",
+        "booking_details": "You booked an appointment with ${doctor} on ${date}, at ${time}",
+        "done": "Done"
+      },
+      "@appointment_details_screen": {
+        "title": "@:features.admin.appointmentDetailsScreen.title",
+        "doctor": "@:features.admin.appointmentDetailsScreen.doctor",
+        "appointment": "@:features.admin.appointmentDetailsScreen.appointment",
+        "date": "@:core.common.date",
+        "time": "@:core.common.time",
+        "fee": "@:core.common.fee"
+      }
     },
     "doctor": {
-      "title": "Doctor",
-      "description": "Manage appointments and consult with patients."
+      "doctor_main_screen": {
+        "my_schedule": "My Schedule",
+        "appointments": "@:features.common.appointmentsManagement.title",
+        "settings": "Settings"
+      },
+      "schedule_tab": {
+        "title": "My Schedule",
+        "today": "@:core.common.today",
+        "tomorrow": "@:core.common.tomorrow",
+        "next_7_days": "Next 7 Days",
+        "no_appointments": "@:core.widgets.appointment.noAppointmentsFound",
+        "refresh": "Refresh"
+      },
+      "doctor_settings_tab": {
+        "title": "Doctor Settings",
+        "doctor_profile": "Doctor Profile",
+        "edit_profile_desc": "Edit your profile and consultation fee",
+        "availability": "Manage Availability",
+        "availability_desc": "Update working days and working hours",
+        "change_password": "@:core.common.changePassword",
+        "update_master_security_credentials": "Update your account password",
+        "app_information": "@:core.common.appInformation",
+        "v1_0_0": "@:core.common.appVersionVal"
+      },
+      "doctor_profile_screen": {
+        "title": "Doctor Profile",
+        "personal_information": "Personal information",
+        "name": "@:core.common.name",
+        "phone": "@:core.common.phone",
+        "add_phone_number": "@:features.patient.patientProfileScreen.addPhoneNumber",
+        "speciality": "@:core.common.specialty",
+        "status": "Status",
+        "active": "@:core.common.active",
+        "inactive": "@:core.common.inactive",
+        "fee": "@:core.common.fee",
+        "data_updated_successfully": "@:core.common.dataUpdatedSuccessfully"
+      },
+      "doctor_onboarding_screen": {
+        "welcome_title": "Welcome to Doctor Hunt!",
+        "welcome_subtitle": "Let's complete your profile and set up your working schedule so patients can find and book appointments with you.",
+        "continue_btn": "Continue",
+        "step_profile_title": "Profile Details",
+        "step_profile_subtitle": "Please provide your contact information and consultation fee",
+        "phone_number": "@:core.common.phoneNumber",
+        "phone_hint": "+20 100 000 0000",
+        "consultation_fee": "@:core.common.consultationFee",
+        "fee_hint": "e.g. 200",
+        "photo_required": "Please choose a profile photo",
+        "choose_photo": "Choose Photo",
+        "change_photo": "Change Photo",
+        "step_availability_title": "Working Schedule",
+        "step_availability_subtitle": "Set your working days and consultation hours",
+        "select_at_least_one_day": "Please select at least one working day",
+        "save_and_continue": "Save & Complete",
+        "success_title": "All Set!",
+        "success_subtitle": "Your profile and availability have been successfully updated. You are now ready to start receiving appointments.",
+        "finish": "Finish"
+      },
+      "doctor_availability_screen": {
+        "title": "Doctor Availability",
+        "working_days": "Working Days",
+        "working_hours": "Working Hours",
+        "start_time": "Start Time",
+        "end_time": "End Time",
+        "slot_duration": "Slot Duration",
+        "active": "@:core.common.active",
+        "inactive": "@:core.common.inactive",
+        "start_time_and_endtime_must_be_different": "Start time and end time must be different",
+        "start_time_must_be_before_end_time": "Start time must be before end time",
+        "data_updated_successfully": "@:core.common.dataUpdatedSuccessfully"
+      }
     },
     "admin": {
-      "title": "Admin",
-      "description": "Manage doctors and app settings."
+      "admin_main_screen": {
+        "doctors": "Doctors",
+        "patients": "Patients",
+        "appointments": "@:features.common.appointmentsManagement.title",
+        "settings": "Settings"
+      },
+      "admin_doctors_tab": {
+        "create_doctor": "Create doctor",
+        "search_doctors": "Search doctors",
+        "no_doctors_found": "No Doctors Found",
+        "no_doctors_description": "There are currently no doctors registered on Doctor Hunt. Add your first doctor to get started.",
+        "total_doctors": "Total doctors",
+        "enabled": "@:core.common.enabled",
+        "disabled": "@:core.common.disabled",
+        "all": "@:core.common.all",
+        "dash": "@:core.common.dash",
+        "no_doctor_name_or_specialty_match_search": "No doctor name or specialty match search",
+        "no_doctors": "No doctors",
+        "no_doctors_to_search_add_some": "No doctors to search add some"
+      },
+      "admin_patients_tab": {
+        "title": "Patients",
+        "no_patients": "No patients found",
+        "search_hint": "Search patients...",
+        "delete_patient": "Delete Patient",
+        "delete_patient_confirmation_title": "Delete Patient",
+        "delete_patient_confirmation_message": "Are you sure you want to delete this patient? This action cannot be undone.",
+        "patient_deleted_successfully": "Patient was deleted successfully"
+      },
+      "admin_settings_tab": {
+        "admin_profile": "Admin Profile",
+        "change_password": "@:core.common.changePassword",
+        "app_information": "@:core.common.appInformation",
+        "edit_super_admin_details_permissions": "Edit super admin details & permissions",
+        "update_master_security_credentials": "Update master security credentials",
+        "build_version": "@:core.common.buildVersion",
+        "v1_0_0": "@:core.common.appVersionVal",
+        "logout": "@:core.common.logout",
+        "logout_confirmation": "@:core.common.logoutConfirmation"
+      },
+      "admin_profile_screen": {
+        "title": "Profile",
+        "full_name": "@:core.common.fullName",
+        "email_address": "Email Address",
+        "data_updated_successfully": "@:core.common.dataUpdatedSuccessfully"
+      },
+      "add_doctor_screen": {
+        "title": "Create doctor",
+        "create_doctor": "Create doctor",
+        "select_specialty": "Select specialty",
+        "doctor_name": "@:core.common.name",
+        "email": "@:core.common.email",
+        "password": "@:core.common.password",
+        "email_example": "e.g. doctor@hospital.com",
+        "password_example": "••••••••",
+        "specialty": "@:core.common.specialty",
+        "consultation_fee": "@:core.common.consultationFee",
+        "name_example": "e.g. Dr. Ahmed Ali",
+        "fee_example": "e.g. $ 28.00",
+        "english_name": "English Name",
+        "arabic_name": "Arabic Name",
+        "add_specialty": "Add Specialty",
+        "doctor_added_successfully": "Doctor was added Successfully",
+        "you_must_pick_doctor_image": "You must pick doctor image"
+      },
+      "doctor_details_screen": {
+        "title": "Doctor details",
+        "specialty": "@:core.common.specialty",
+        "account_status": "@:core.widgets.statusSwitchTile.accountStatus",
+        "rating": "Rating",
+        "consultation_fee": "@:core.common.consultationFee",
+        "fee": "@:core.widgets.appointment.feeValue",
+        "delete_doctor": "Delete Doctor",
+        "delete_doctor_confirmation_title": "Delete Doctor",
+        "delete_doctor_confirmation_message": "Are you sure you want to delete this doctor? This action cannot be undone.",
+        "doctor_deleted_successfully": "Doctor was deleted successfully"
+      },
+      "update_doctor_details_screen": {
+        "title": "Edit doctor",
+        "change_photo": "Change photo",
+        "doctor_status": "Doctor Status",
+        "active_and_available": "Active & Available",
+        "inactive": "@:core.common.inactive",
+        "delete_doctor": "@:features.admin.doctorDetailsScreen.deleteDoctor",
+        "save_changes": "@:core.common.saveChanges",
+        "doctor_updated_successfully": "Doctor was Updated Successfully"
+      },
+      "appointment_details_screen": {
+        "title": "Appointment Details",
+        "patient": "Patient",
+        "doctor": "Doctor",
+        "appointment": "Appointment",
+        "date": "@:core.common.date",
+        "time": "@:core.common.time",
+        "fee": "@:core.common.fee"
+      }
     }
   },
-  "home": {
-    "welcome": "Hi ${name}",
-    "findDoctor": "Find Your Doctor",
-    "liveDoctors": "Live Doctors",
-    "popularDoctors": "Popular Doctors",
-    "favouriteDoctors": "Favourite Doctors",
-    "featureDoctor": "Feature Doctor",
-    "seeAll": "See all",
-    "search": "search",
-    "live": "Live"
-  },
-  "doctorDetails": {
-    "title": "Doctor Details",
-    "findDoctors": "Find Doctors",
-    "bookNow": "Book now",
-    "services": "Services",
-    "servicesList": [
-      "Patient care should be the number one priority.",
-      "If you run your practice you know how frustrating.",
-      "That’s why some of appointment reminder system."
-    ],
-    "running": "Running",
-    "ongoing": "Ongoing",
-    "patient": "Patient",
-    "experience": "${years} Years experience",
-    "patientStories": "${count} Patient Stories",
-    "nextAvailable": "Next Available",
-    "tomorrow": "tomorrow",
-    "pricePerHour": "${price}/ hours",
-    "doctorName": "Doctor name",
-    "specialistCardiology": "Specialist Cardiologist",
-    "toothsDentist": "Tooths Dentist"
-  },
-  "appointment": {
-    "title": "Appointment",
-    "pickDate": "Pick a date to see available time",
-    "availableTime": "Available Time",
-    "reminderMe": "Reminder Me Before",
-    "thankYou": "Thank You !",
-    "success": "Your Appointment Successful",
-    "bookingDetails": "You booked an appointment with ${doctor} on ${date}, at ${time}",
-    "done": "Done",
-    "edit": "Edit your appointment",
-    "confirm": "Confirm"
-  },
-  "common": {
-    "am": "AM",
-    "pm": "PM",
-    "min": "Min.",
-    "weekdays": ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-  },
-  "admin": {
-    "doctors": "Doctors",
-    "settings": "Settings",
-    "addDoctor": "Add doctor",
-    "searchDoctors": "Search doctors",
-    "noDoctorsFound": "No Doctors Found",
-    "noDoctorsDescription": "There are currently no doctors registered on Doctor Hunt. Add your first doctor to get started.",
-    "totalDoctors": "Total doctors",
-    "active": "Active",
-    "inactive": "Inactive",
-    "enterName": "Enter doctor name",
-    "uploadImage": "Upload doctor image",
-    "tapToPick": "Tap to pick an image",
-    "createDoctor": "Create doctor"
+  "clinic_location": {
+    "title": "Clinic Location",
+    "pick_location": "Set Clinic Location",
+    "change_location": "Change Clinic Location",
+    "remove_location": "Remove Location",
+    "remove_location_confirm": "Are you sure you want to remove the clinic location?",
+    "confirm_location": "Confirm Location",
+    "location_not_set": "Clinic location not set yet",
+    "get_directions": "Get Directions",
+    "address_loading": "Detecting address...",
+    "address_failed": "Could not detect address. You can enter it manually.",
+    "permission_denied": "Location permission is required to detect your current position.",
+    "permission_permanently_denied": "Location permission is permanently denied. Please enable it in device settings.",
+    "gps_disabled": "Device GPS is turned off. Please turn it on or drag the map manually.",
+    "offline_warning": "No internet connection. Map tiles may not load properly.",
+    "clinic_address_hint": "Clinic street or building details",
+    "open_settings": "Open Settings",
+    "clinic_location_optional": "Clinic Location (Optional)"
   }
 }

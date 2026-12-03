@@ -2,6 +2,8 @@ import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+/// this scaffold only used for ( patient , doctor )
+
 class AppScaffold extends StatelessWidget {
   final Key? scaffoldKey;
   final PreferredSizeWidget? appBar;
@@ -32,6 +34,8 @@ class AppScaffold extends StatelessWidget {
   final String? restorationId;
   final bool isOnboarding;
   final int? index;
+  final bool bottomSafeArea;
+  final bool isLoading;
 
   const AppScaffold({
     super.key,
@@ -64,12 +68,15 @@ class AppScaffold extends StatelessWidget {
     this.restorationId,
     this.isOnboarding = false,
     this.index,
+    this.bottomSafeArea = true,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
+      bottom: bottomSafeArea,
       child: Scaffold(
         key: scaffoldKey,
         appBar: appBar,
@@ -79,6 +86,15 @@ class AppScaffold extends StatelessWidget {
                 ? _OnboardingBackground(index!)
                 : const _MainBackground(),
             if (body != null) Positioned.fill(child: body!),
+            if (isLoading) ...[
+              const ModalBarrier(
+                dismissible: false,
+                color: Colors.black26,
+              ),
+              const Center(
+                child: CircularProgressIndicator(color: AppColors.brandPrimary),
+              ),
+            ],
           ],
         ),
         floatingActionButton: floatingActionButton,
@@ -116,44 +132,45 @@ class _MainBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(color: Colors.white),
-
-        Positioned(
-          top: -600,
-          right: 50,
-          child: Container(
-            width: 1000,
-            height: 1000,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                radius: .5,
-                stops: [0, 0.8],
-                colors: [AppColors.bgBlueGradient, AppColors.bgPrimary],
+    return RepaintBoundary(
+      child: Stack(
+        children: [
+          Container(color: AppColors.white),
+          Positioned(
+            top: -600,
+            right: 50,
+            child: Container(
+              width: 1000,
+              height: 1000,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  radius: .5,
+                  stops: [0, 0.8],
+                  colors: [AppColors.bgBlueGradient, AppColors.bgPrimary],
+                ),
               ),
             ),
           ),
-        ),
 
-        Positioned(
-          bottom: -650,
-          left: 50,
-          child: Container(
-            width: 1000,
-            height: 1000,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                radius: .5,
-                stops: [0, 0.8],
-                colors: [AppColors.bgGreenGradient, AppColors.bgPrimary],
+          Positioned(
+            bottom: -650,
+            left: 50,
+            child: Container(
+              width: 1000,
+              height: 1000,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  radius: .5,
+                  stops: [0, 0.8],
+                  colors: [AppColors.bgGreenGradient, AppColors.bgPrimary],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -167,7 +184,7 @@ class _OnboardingBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Container(color: Colors.white),
+        Container(color: AppColors.white),
 
         Positioned(
           top: -60,

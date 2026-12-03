@@ -1,23 +1,23 @@
+import 'package:doctor_hunt/generated/translations.g.dart';
+
 class Validators {
-  static String? required(
-    String? value, {
-    String message = "this_field_is_required",
-  }) {
+  static String? required(String? value, {String? message}) {
     if (value == null || value.trim().isEmpty) {
-      return message;
+      return message ?? t.core.validators.thisFieldIsRequired;
     }
     return null;
   }
 
   static String? email(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return "email_is_required";
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return t.core.validators.emailIsRequired;
     }
 
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
 
-    if (!emailRegex.hasMatch(value)) {
-      return "invalid_email_format";
+    if (!emailRegex.hasMatch(trimmed)) {
+      return t.core.validators.invalidEmailFormat;
     }
 
     return null;
@@ -25,11 +25,11 @@ class Validators {
 
   static String? password(String? value) {
     if (value == null || value.isEmpty) {
-      return "password_is_required";
+      return t.core.validators.passwordIsRequired;
     }
 
     if (value.length < 6) {
-      return "password_must_be_at_least_6_characters";
+      return t.core.validators.passwordMustBeAtLeast6Characters;
     }
 
     return null;
@@ -37,27 +37,49 @@ class Validators {
 
   static String? confirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
-      return "confirm_password_is_required";
+      return t.core.validators.confirmPasswordIsRequired;
     }
 
     if (value != password) {
-      return "passwords_do_not_match";
+      return t.core.validators.passwordsDoNotMatch;
     }
 
     return null;
   }
 
   static String? phone(String? value) {
-    if (value == null || value.isEmpty) {
-      return "phone_is_required";
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return t.core.validators.phoneIsRequired;
     }
 
     final phoneRegex = RegExp(r'^[0-9]{10,15}$');
 
-    if (!phoneRegex.hasMatch(value)) {
-      return "invalid_phone_number";
+    if (!phoneRegex.hasMatch(trimmed)) {
+      return t.core.validators.invalidPhoneNumber;
     }
 
+    return null;
+  }
+
+  static int countWords(String? text) {
+    if (text == null) return 0;
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return 0;
+    return trimmed.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+  }
+
+  static String? doctorBio(String? value, {int minWords = 10, int maxWords = 100}) {
+    if (value == null || value.trim().isEmpty) {
+      return t.core.validators.bioIsRequired;
+    }
+    final words = countWords(value);
+    if (words < minWords) {
+      return t.core.validators.bioTooShort(Min: minWords);
+    }
+    if (words > maxWords) {
+      return t.core.validators.bioTooLong(Max: maxWords);
+    }
     return null;
   }
 }
