@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "881075334135-a7tju2ooop9v9jb3o114l3uoj23jp76b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.abdallahelnshar.doctor_hunt",
+            "certificate_hash": "4b8a52c37fa861e89c7d80da4d40b63652a0f18f"
+          }
+        },
+        {
           "client_id": "881075334135-shjd52rk1hpbmjv0f0gihugdb4hrm5qj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

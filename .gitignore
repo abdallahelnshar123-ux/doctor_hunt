@@ -65,3 +65,7 @@ ios/Flutter/flutter_export_environment.sh
 # --- OS Files ---
 .DS_Store
 Thumbs.db
+
+**/android/key.properties
+**/*.jks
+**/*.keystore
