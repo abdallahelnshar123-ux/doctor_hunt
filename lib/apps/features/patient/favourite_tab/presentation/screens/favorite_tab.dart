@@ -1,6 +1,6 @@
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
 import 'package:doctor_hunt/apps/core/presentation/controller/user/user_bloc.dart';
 import 'package:doctor_hunt/apps/core/widgets/search_text_field_widget.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/patient/favourite_tab/presentation/widget/favourite_doctor_card.dart';
 import 'package:doctor_hunt/apps/features/patient/favourite_tab/presentation/widget/favourite_doctors_shimmer.dart';
 import 'package:doctor_hunt/apps/features/patient/home_tab/presentation/controller/patient_doctors_bloc.dart';
@@ -12,6 +12,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../../../../../../generated/style_atoms.dart';
 import '../../../../../core/presentation/controller/user/user_state.dart';
 import '../../../../../core/widgets/app_scaffold.dart';
+import '../../../../common/auth/domain/entity/user/patient.dart';
 import '../controller/favourite_doctors_bloc.dart';
 
 class FavoriteTab extends HookWidget {
@@ -22,10 +23,12 @@ class FavoriteTab extends HookWidget {
     final patientState = context.read<PatientDoctorsBloc>().state;
     final allDoctors = patientState is PatientDoctorsSuccess
         ? patientState.doctors
-        : <Doctor>[];
+        : <DoctorEntity>[];
 
-    final initialFavIds =
-        context.read<UserBloc>().state.user?.patientInfo?.favDoctors ?? [];
+    final patient = context.read<UserBloc>().state.user is PatientEntity
+        ? context.read<UserBloc>().state.user as PatientEntity
+        : null;
+    final initialFavIds = patient?.favDoctors ?? [];
 
     useEffect(() {
       context.read<FavouriteDoctorsBloc>().add(
@@ -36,24 +39,57 @@ class FavoriteTab extends HookWidget {
       );
       return null;
     }, const []);
-    return BlocListener<UserBloc, UserState>(
-      listenWhen: (previous, current) {
-        final prevFavs = previous.user?.patientInfo?.favDoctors ?? [];
-        final currFavs = current.user?.patientInfo?.favDoctors ?? [];
-        return prevFavs != currFavs;
-      },
-      listener: (context, state) {
-        final newFavIds = state.user?.patientInfo?.favDoctors ?? [];
-        context.read<FavouriteDoctorsBloc>().add(
-          UpdateFavoriteIdsEvent(newFavIds),
-        );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<PatientDoctorsBloc, PatientDoctorsState>(
+          listenWhen: (previous, current) => current is PatientDoctorsSuccess,
+          listener: (context, state) {
+            if (state is PatientDoctorsSuccess) {
+              final user = context.read<UserBloc>().state.user;
+              final favIds =
+                  user is PatientEntity ? user.favDoctors : <String>[];
+              context.read<FavouriteDoctorsBloc>().add(
+                LoadFavoritesEvent(
+                  allDoctors: state.doctors,
+                  favoriteDoctorIds: favIds,
+                ),
+              );
+            }
+          },
+        ),
+        BlocListener<UserBloc, UserState>(
+          listenWhen: (previous, current) {
+            final previousPatient = previous.user is PatientEntity
+                ? previous.user as PatientEntity
+                : null;
+            final currentPatient = current.user is PatientEntity
+                ? current.user as PatientEntity
+                : null;
+            final prevFavs = previousPatient?.favDoctors ?? [];
+            final currFavs = currentPatient?.favDoctors ?? [];
+            return prevFavs != currFavs;
+          },
+          listener: (context, state) {
+            final patient = state.user is PatientEntity
+                ? state.user as PatientEntity
+                : null;
+            final newFavIds = patient?.favDoctors ?? [];
+            final doctorsState = context.read<PatientDoctorsBloc>().state;
+            final doctors = doctorsState is PatientDoctorsSuccess
+                ? doctorsState.doctors
+                : null;
+            context.read<FavouriteDoctorsBloc>().add(
+              UpdateFavoriteIdsEvent(newFavIds, allDoctors: doctors),
+            );
+          },
+        ),
+      ],
       child: AppScaffold(
         bottomSafeArea: false,
         body: Column(
           spacing: 10,
           children: [
-            AppBar(title: Text(t.home.favouriteDoctors)),
+            AppBar(title: Text(t.features.patient.favouriteTab.title)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SearchTextFieldWidget(
@@ -76,15 +112,13 @@ class FavoriteTab extends HookWidget {
                       if (state.filteredDoctors.isEmpty) {
                         if (state.searchQuery?.isNotEmpty ?? false) {
                           return _buildText(
-                            text: t
-                                .favouriteDoctors
+                            text: t.features.patient.favouriteTab
                                 .noFavouriteDoctorsMatchSearch,
                             context: context,
                           );
                         } else {
                           return _buildText(
-                            text: t
-                                .favouriteDoctors
+                            text: t.features.patient.favouriteTab
                                 .noFavouriteDoctorsDescription,
                             context: context,
                           );

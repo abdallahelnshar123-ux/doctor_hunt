@@ -3,19 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../generated/translations.g.dart';
+import '../../features/common/auth/presentation/widgets/custom_text_password.dart';
 import '../theme/app_colors.dart';
+import 'validators.dart';
 
 class DialogUtils {
+  static bool _isLoadingDialogOpen = false;
+
   /// Shared helper method to present non-dismissible dialogs wrapped in [PopScope].
   static Future<T?> _showAppDialog<T>({
     required BuildContext context,
     required Widget child,
     bool barrierDismissible = false,
     bool canPop = false,
+    bool useRootNavigator = true,
   }) {
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
+      useRootNavigator: useRootNavigator,
       builder: (context) => PopScope(canPop: canPop, child: child),
     );
   }
@@ -36,8 +42,11 @@ class DialogUtils {
   }
 
   static void showLoading({required BuildContext context}) {
-    _showAppDialog(
+    if (_isLoadingDialogOpen) return;
+    _isLoadingDialogOpen = true;
+    _showAppDialog<void>(
       context: context,
+      useRootNavigator: true,
       child: const AlertDialog(
         backgroundColor: AppColors.transparent,
         contentPadding: EdgeInsets.all(20),
@@ -45,11 +54,18 @@ class DialogUtils {
           child: CircularProgressIndicator(color: AppColors.brandPrimary),
         ),
       ),
-    );
+    ).whenComplete(() {
+      _isLoadingDialogOpen = false;
+    });
   }
 
   static void hideLoading({required BuildContext context}) {
-    Navigator.pop(context);
+    if (!_isLoadingDialogOpen) return;
+    _isLoadingDialogOpen = false;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
   }
 
   static void showMessage({
@@ -106,8 +122,8 @@ class DialogUtils {
       child: _PasswordDialogContent(
         title: title,
         message: message,
-        confirmText: confirmText ?? t.dialog.confirm,
-        cancelText: cancelText ?? t.dialog.cancel,
+        confirmText: confirmText ?? t.core.dialogs.confirm,
+        cancelText: cancelText ?? t.core.dialogs.cancel,
       ),
     );
   }
@@ -141,6 +157,10 @@ class _PasswordDialogContent extends HookWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(message, style: context.regular14.brandPrimary.rubik),
+            CustomTextPassword(
+              controller: passwordController,
+              validator: Validators.password,
+            ),
           ],
         ),
       ),

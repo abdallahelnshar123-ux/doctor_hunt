@@ -1,19 +1,23 @@
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
+import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:rxdart/rxdart.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'favourite_doctors_event.dart';
 part 'favourite_doctors_state.dart';
 
 EventTransformer<T> _debounce<T>(Duration duration) {
-  return (events, mapper) => events.debounceTime(duration).flatMap(mapper);
+  return (events, mapper) => events.debounce(duration).switchMap(mapper);
 }
 
 @injectable
 class FavouriteDoctorsBloc
     extends Bloc<FavouriteDoctorsEvent, FavouriteDoctorsState> {
+  List<DoctorEntity> _allDoctors = [];
+  List<String> _favoriteIds = [];
+
   FavouriteDoctorsBloc() : super(FavouriteDoctorsInitial()) {
     on<LoadFavoritesEvent>(_onLoadFavoritesEvent);
     on<UpdateFavoriteIdsEvent>(_onUpdateFavoriteIdsEvent);
@@ -27,26 +31,42 @@ class FavouriteDoctorsBloc
     LoadFavoritesEvent event,
     Emitter<FavouriteDoctorsState> emit,
   ) {
-    emit(FavouriteDoctorsLoading());
+    _allDoctors = event.allDoctors;
+    _favoriteIds = event.favoriteDoctorIds;
 
-    if (event.favoriteDoctorIds.isEmpty) {
+    final currentQuery = state is FavouriteDoctorsSuccess
+        ? (state as FavouriteDoctorsSuccess).searchQuery
+        : null;
+
+    if (state is! FavouriteDoctorsSuccess) {
+      emit(FavouriteDoctorsLoading());
+    }
+
+    if (_favoriteIds.isEmpty) {
       emit(
-        const FavouriteDoctorsSuccess(
-          allFavouriteDoctors: [],
-          filteredDoctors: [],
+        FavouriteDoctorsSuccess(
+          allFavouriteDoctors: const [],
+          filteredDoctors: const [],
+          searchQuery: currentQuery,
         ),
       );
       return;
     }
 
-    final favoriteDoctors = event.allDoctors
-        .where((doc) => event.favoriteDoctorIds.contains(doc.id))
+    final favoriteDoctors = _allDoctors
+        .where((doc) => _favoriteIds.contains(doc.id))
         .toList();
+
+    final filteredDoctors = _filterDoctors(
+      favoriteDoctors,
+      currentQuery ?? '',
+    );
 
     emit(
       FavouriteDoctorsSuccess(
         allFavouriteDoctors: favoriteDoctors,
-        filteredDoctors: favoriteDoctors,
+        filteredDoctors: filteredDoctors,
+        searchQuery: currentQuery,
       ),
     );
   }
@@ -55,26 +75,31 @@ class FavouriteDoctorsBloc
     UpdateFavoriteIdsEvent event,
     Emitter<FavouriteDoctorsState> emit,
   ) {
-    if (state is FavouriteDoctorsSuccess) {
-      final currentState = state as FavouriteDoctorsSuccess;
-
-      // Filter the already loaded favorite doctors to remove any that are no longer in the favorite IDs list
-      final updatedFavouriteDoctors = currentState.allFavouriteDoctors
-          .where((doc) => event.favoriteDoctorIds.contains(doc.id))
-          .toList();
-
-      // Apply the same removal to the currently filtered list (if searching)
-      final updatedFilteredDoctors = currentState.filteredDoctors
-          .where((doc) => event.favoriteDoctorIds.contains(doc.id))
-          .toList();
-
-      emit(
-        currentState.copyWith(
-          allFavouriteDoctors: updatedFavouriteDoctors,
-          filteredDoctors: updatedFilteredDoctors,
-        ),
-      );
+    if (event.allDoctors != null) {
+      _allDoctors = event.allDoctors!;
     }
+    _favoriteIds = event.favoriteDoctorIds;
+
+    final currentQuery = state is FavouriteDoctorsSuccess
+        ? (state as FavouriteDoctorsSuccess).searchQuery
+        : null;
+
+    final updatedFavouriteDoctors = _allDoctors
+        .where((doc) => _favoriteIds.contains(doc.id))
+        .toList();
+
+    final updatedFilteredDoctors = _filterDoctors(
+      updatedFavouriteDoctors,
+      currentQuery ?? '',
+    );
+
+    emit(
+      FavouriteDoctorsSuccess(
+        allFavouriteDoctors: updatedFavouriteDoctors,
+        filteredDoctors: updatedFilteredDoctors,
+        searchQuery: currentQuery,
+      ),
+    );
   }
 
   void _onSearchFavouriteDoctorsRequested(
@@ -85,20 +110,10 @@ class FavouriteDoctorsBloc
     if (currentState is FavouriteDoctorsSuccess) {
       if (event.query == currentState.searchQuery) return;
 
-      final trimmedQuery = event.query.trim().toLowerCase();
-      final List<Doctor> filtered;
-
-      if (trimmedQuery.isEmpty) {
-        filtered = currentState.allFavouriteDoctors;
-      } else {
-        filtered = currentState.allFavouriteDoctors.where((doctor) {
-          final nameMatches = doctor.name.toLowerCase().contains(trimmedQuery);
-          final specialtyMatches = doctor.specialty.name.toLowerCase().contains(
-            trimmedQuery,
-          );
-          return nameMatches || specialtyMatches;
-        }).toList();
-      }
+      final filtered = _filterDoctors(
+        currentState.allFavouriteDoctors,
+        event.query,
+      );
 
       emit(
         currentState.copyWith(
@@ -107,5 +122,24 @@ class FavouriteDoctorsBloc
         ),
       );
     }
+  }
+
+  List<DoctorEntity> _filterDoctors(
+    List<DoctorEntity> doctors,
+    String query,
+  ) {
+    final trimmedQuery = query.trim().toLowerCase();
+    if (trimmedQuery.isEmpty) return doctors;
+
+    return doctors.where((doctor) {
+      final nameMatches = SearchUtils.matches(doctor.name, trimmedQuery);
+      final specialtyMatches = SearchUtils.matches(
+            doctor.specialty.localizedName(),
+            trimmedQuery,
+          ) ||
+          SearchUtils.matches(doctor.specialty.en, trimmedQuery) ||
+          SearchUtils.matches(doctor.specialty.ar, trimmedQuery);
+      return nameMatches || specialtyMatches;
+    }).toList();
   }
 }

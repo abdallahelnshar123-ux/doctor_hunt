@@ -18,12 +18,12 @@ class StatusWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: buildListTile(
-                title: t.admin.doctorsTab.totalDoctors,
+                title: t.features.admin.adminDoctorsTab.totalDoctors,
                 number: context.select<AdminDoctorsBloc, String>((bloc) {
                   final currentState = bloc.state;
                   return currentState is AdminDoctorsSuccess
                       ? currentState.allDoctors.length.toString()
-                      : t.admin.doctorsTab.dash;
+                      : t.features.admin.adminDoctorsTab.dash;
                 }),
                 context: context,
               ),
@@ -43,7 +43,7 @@ class StatusWidget extends StatelessWidget {
                     current is AdminDoctorsLoading,
                 builder: (context, state) {
                   return buildListTile(
-                    title: t.admin.doctorsTab.active,
+                    title: t.features.admin.adminDoctorsTab.enabled,
                     number: state is AdminDoctorsSuccess
                         ? state.activeDoctorsCount.toString()
                         : '-',
@@ -67,7 +67,7 @@ class StatusWidget extends StatelessWidget {
       titleTextStyle: context.regular11.textSecondary.rubik,
       subtitleTextStyle: context.bold18.textPrimary.rubik.copyWith(height: 2),
       title: FittedBox(
-        alignment: .centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         fit: .scaleDown,
         child: Text(title, textAlign: .start),
       ),

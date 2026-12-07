@@ -3,6 +3,7 @@ import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_cached_network_image.dart';
 import 'package:doctor_hunt/apps/core/widgets/favorite_button_widget.dart';
 import 'package:doctor_hunt/apps/core/widgets/rating_widget.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/generated/app_assets.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
@@ -10,13 +11,12 @@ import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../../core/data/models/doctor/doctor.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 
 class DoctorDetailsCard extends StatelessWidget {
   const DoctorDetailsCard({super.key, required this.doctor});
 
-  final Doctor doctor;
+  final DoctorEntity doctor;
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +79,10 @@ class DoctorDetailsCard extends StatelessWidget {
                                 width: 9,
                               ),
                               Text(
-                                t.doctorDetails.pricePerHour(
-                                  Price: doctor.consultationFee.toString(),
-                                ),
+                                t.features.patient.doctorDetailsScreen
+                                    .pricePerHour(
+                                      Price: doctor.consultationFee.toString(),
+                                    ),
                                 style: context.light10.textSecondary.rubik,
                               ),
                             ],
@@ -110,7 +111,7 @@ class DoctorDetailsCard extends StatelessWidget {
         SelectTimeRoute(doctor).push(context);
       },
       child: Text(
-        t.doctorDetails.bookNow,
+        t.features.patient.doctorDetailsScreen.bookNow,
         style: context.medium11.bgPrimary.rubik,
       ),
     );
@@ -128,7 +129,7 @@ class DoctorDetailsCard extends StatelessWidget {
         FittedBox(
           fit: .scaleDown,
           child: Text(
-            doctor.specialty.name,
+            doctor.specialty.localizedName(),
             style: context.light11.textSecondary.rubik,
           ),
         ),
@@ -143,7 +144,7 @@ class DoctorDetailsCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       color: AppColors.shimmerBaseColor,
       image: DecorationImage(
-        image: CustomCachedNetworkImage.getProvider(doctor.imageUrl),
+        image: CustomCachedNetworkImage.getProvider(doctor.image),
         fit: .cover,
       ),
     ),

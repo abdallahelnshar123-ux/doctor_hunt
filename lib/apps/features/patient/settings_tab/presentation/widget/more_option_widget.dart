@@ -9,35 +9,38 @@ class MoreOptionWidget extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Text(
-          t.settings.moreOptions,
+          t.features.patient.settingsTab.moreOptions,
           style: context.medium16.textSecondary.rubik,
         ),
         SizedBox(height: 5),
-        _buildSettingsCard(
-          context,
-          title: t.settings.language,
-          trailing: Row(
-            mainAxisSize: .min,
-            children: [
-              Text(
-                t.settings.english,
-                style: context.light12.textSecondary.rubik,
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColors.textSecondary,
-                weight: 0.01,
-              ),
-            ],
+        LanguagePickerPopupMenu(
+          child: _buildSettingsCard(
+            context,
+            title: t.features.patient.settingsTab.language,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  LanguagePickerPopupMenu.getCurrentLanguageName(),
+                  style: context.light12.textSecondary.rubik,
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: AppColors.textSecondary,
+                  size: 14,
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.settingsRed,
           ),
-          backgroundColor: AppColors.settingsRed,
         ),
         _buildDivider(),
         _buildSettingsCard(
           context,
-          title: t.settings.buildVersion,
+          title: t.features.patient.settingsTab.buildVersion,
           trailing: Text(
-            t.settings.v100,
+            t.features.patient.settingsTab.v100,
             style: context.light12.textSecondary.rubik,
           ),
           backgroundColor: AppColors.settingsOrange,

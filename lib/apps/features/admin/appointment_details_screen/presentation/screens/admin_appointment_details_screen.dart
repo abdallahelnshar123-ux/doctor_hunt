@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/apps/core/widgets/app_container_with_shadow.dart';
-import 'package:doctor_hunt/apps/features/patient/appointments_tab/data/models/appointment/appointment.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
+import 'package:doctor_hunt/apps/core/widgets/appointment/appointment_status_chip.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -18,13 +19,13 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Scaffold(
-        appBar: AppBar(title: Text(t.admin.appointmentDetails.title)),
+        appBar: AppBar(title: Text(t.features.admin.appointmentDetailsScreen.title)),
         body: ListView(
           padding: EdgeInsets.all(20),
           children: [
             _buildText(
               context: context,
-              text: t.admin.appointmentDetails.patient,
+              text: t.features.admin.appointmentDetailsScreen.patient,
             ),
             _buildPatientCard(
               title: appointment.patient.name,
@@ -34,12 +35,12 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
             ),
             _buildText(
               context: context,
-              text: t.admin.appointmentDetails.doctor,
+              text: t.features.admin.appointmentDetailsScreen.doctor,
             ),
             _buildPatientCard(
               title: appointment.doctor.name,
-              subtitle: appointment.doctor.specialty.name,
-              image: appointment.doctor.imageUrl,
+              subtitle: appointment.doctor.specialty.localizedName(),
+              image: appointment.doctor.image,
               context: context,
             ),
             SizedBox(height: 10),
@@ -49,9 +50,9 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
               children: [
                 _buildText(
                   context: context,
-                  text: t.admin.appointmentDetails.appointment,
+                  text: t.features.admin.appointmentDetailsScreen.appointment,
                 ),
-                _buildStatusChip(context: context),
+                AppointmentStatusChip(status: appointment.status),
               ],
             ),
             AppContainerWithShadow(
@@ -66,7 +67,7 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
                 children: [
                   _buildDetailsListTile(
                     icon: Icons.calendar_month_outlined,
-                    title: t.admin.appointmentsTab.date,
+                    title: t.features.admin.appointmentDetailsScreen.date,
                     subtitle: DateFormat(
                       'dd MMM yyyy',
                     ).format(appointment.sessionTime),
@@ -74,7 +75,7 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
                   ),
                   _buildDetailsListTile(
                     icon: Icons.access_time,
-                    title: t.admin.appointmentsTab.time,
+                    title: t.features.admin.appointmentDetailsScreen.time,
                     subtitle: DateFormat(
                       'hh:mm a',
                     ).format(appointment.sessionTime),
@@ -82,8 +83,8 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
                   ),
                   _buildDetailsListTile(
                     icon: Icons.payments_outlined,
-                    title: t.admin.appointmentsTab.fee,
-                    subtitle: t.patientAppointments.feeValue(
+                    title: t.features.admin.appointmentDetailsScreen.fee,
+                    subtitle: t.core.widgets.appointment.feeValue(
                       Fee: appointment.fee.toString(),
                     ),
                     context: context,
@@ -173,40 +174,10 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
                   style: context.regular12.textCaption.rubik,
                   overflow: .ellipsis,
                 ),
-                Text(
-                  appointment.doctor.specialty.name,
-                  style: context.light10.textSecondary.rubik,
-                  overflow: .ellipsis,
-                ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildStatusChip({required BuildContext context}) {
-    return Chip(
-      padding: EdgeInsets.all(5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      side: BorderSide(width: 0, color: AppColors.transparent),
-      backgroundColor: appointment.status != AppointmentStatus.cancelled
-          ? AppColors.brandPrimary20
-          : AppColors.statusErrorSurface,
-      avatarBoxConstraints: .tightFor(width: 15),
-      avatar: Icon(
-        Icons.circle,
-        size: 10,
-        color: appointment.status != AppointmentStatus.cancelled
-            ? AppColors.brandPrimaryDark
-            : AppColors.statusError,
-      ),
-      label: Text(
-        appointment.status.name,
-        style: appointment.status != AppointmentStatus.cancelled
-            ? context.medium9.brandPrimaryDark.rubik
-            : context.regular9.statusError.rubik,
       ),
     );
   }

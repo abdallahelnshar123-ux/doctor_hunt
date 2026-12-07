@@ -68,5 +68,19 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Doctor Hunt requires your location to set your clinic location or find nearby clinics.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Doctor Hunt needs access to your photo library so you can select and crop a profile picture.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Doctor Hunt needs access to your camera so you can take a profile picture.</string>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>comgooglemaps</string>
+			<string>baidumap</string>
+			<string>iosamap</string>
+			<string>waze</string>
+			<string>maps</string>
+		</array>
 	</dict>
 </plist>

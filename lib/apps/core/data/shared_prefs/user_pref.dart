@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:doctor_hunt/apps/core/data/shared_prefs/prefs_keys.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../features/common/auth/data/models/user_dto/my_user_dto.dart';
+import '../../../features/common/auth/data/dto/user/app_user_dto.dart';
 
 @lazySingleton
 class UserPrefs {
@@ -16,8 +17,15 @@ class UserPrefs {
     await _preferences.setString(PrefsKeys.tokenKey, token);
   }
 
-  Future<void> setUser(MyUserDto user) async {
-    await _preferences.setString(PrefsKeys.userKey, jsonEncode(user.toJson()));
+  Future<void> setUser(AppUserDto user) async {
+    try {
+      await _preferences.setString(
+        PrefsKeys.userKey,
+        jsonEncode(user.toJson()),
+      );
+    } catch (e, stack) {
+      debugPrint('Error saving user to UserPrefs: $e\n$stack');
+    }
   }
 
   // Future<void> setUserFcmToken(String fcm) async {
@@ -50,12 +58,13 @@ class UserPrefs {
     // await _preferences.remove(PrefsKeys.tokenKey);
   }
 
-  MyUserDto? getCurrentUser() {
+  AppUserDto? getCurrentUser() {
     final userJson = _preferences.getString(PrefsKeys.userKey);
     if (userJson == null || userJson.isEmpty) return null;
     try {
-      return MyUserDto.fromJson(jsonDecode(userJson));
-    } catch (e) {
+      return AppUserDto.fromJson(jsonDecode(userJson));
+    } catch (e, stack) {
+      debugPrint('Error parsing user in UserPrefs: $e\n$stack');
       return null;
     }
   }
@@ -69,10 +78,12 @@ class UserPrefs {
   Future<void> setOnboardingDone() async {
     await _preferences.setBool(PrefsKeys.onBoardingKey, true);
   }
-  // UserTypeEnum getUserType() {
-  //   final userTypeString = _preferences.getString('userType') ?? '';
-  //   return UserTypeEnum.fromString(userTypeString);
-  // }
 
-  // bool get isSuperVisor => getCurrentUser()?.type == UserTypeEnum.supervisor;
+  Future<void> setLanguage(String languageCode) async {
+    await _preferences.setString(PrefsKeys.languageKey, languageCode);
+  }
+
+  String getSavedLanguage() {
+    return _preferences.getString(PrefsKeys.languageKey) ?? 'en';
+  }
 }

@@ -1,4 +1,5 @@
-import 'package:doctor_hunt/apps/core/data/doctor/repo/doctor_repository.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -14,7 +15,26 @@ class AdminDoctorActionBloc
   AdminDoctorActionBloc(this._doctorRepository)
     : super(AdminDoctorActionInitial()) {
     on<ToggleDoctorActiveStatusRequested>(_onToggleDoctorActiveStatusRequested);
-    on<DeleteDoctorRequested>(_onDeleteDoctorRequested);
+    on<ToggleDoctorDisabledStatusRequested>(
+      _onToggleDoctorDisabledStatusRequested,
+    );
+  }
+
+  Future<void> _onToggleDoctorDisabledStatusRequested(
+    ToggleDoctorDisabledStatusRequested event,
+    Emitter<AdminDoctorActionState> emit,
+  ) async {
+    emit(ToggleDoctorActiveStatusLoading());
+
+    final result = await _doctorRepository.updateDoctorDisabledStatus(
+      doctorId: event.doctorId,
+      disabled: event.disabled,
+    );
+
+    result.fold(
+      (failure) => emit(ToggleDoctorActiveStatusError(failure.toLocalizedMessage())),
+      (_) => emit(ToggleDoctorActiveStatusSuccess()),
+    );
   }
 
   Future<void> _onToggleDoctorActiveStatusRequested(
@@ -29,24 +49,8 @@ class AdminDoctorActionBloc
     );
 
     result.fold(
-      (failure) => emit(ToggleDoctorActiveStatusError(failure.message)),
+      (failure) => emit(ToggleDoctorActiveStatusError(failure.toLocalizedMessage())),
       (_) => emit(ToggleDoctorActiveStatusSuccess()),
-    );
-  }
-
-  Future<void> _onDeleteDoctorRequested(
-    DeleteDoctorRequested event,
-    Emitter<AdminDoctorActionState> emit,
-  ) async {
-    emit(DeleteDoctorLoading());
-
-    final result = await _doctorRepository.deleteDoctor(
-      doctorId: event.doctorId,
-    );
-
-    result.fold(
-      (failure) => emit(DeleteDoctorError(failure.message)),
-      (_) => emit(DeleteDoctorSuccess()),
     );
   }
 }

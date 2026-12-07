@@ -3,10 +3,10 @@
 /// Source: assets/i18n
 /// To regenerate, run: `dart run slang`
 ///
-/// Locales: 1
-/// Strings: 248
+/// Locales: 2
+/// Strings: 832 (416 per locale)
 ///
-/// Built on 2026-10-20 at 15:05 UTC
+/// Built on 2026-12-02 at 18:52 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
@@ -17,6 +17,7 @@ import 'package:slang/generated.dart';
 import 'package:slang_flutter/slang_flutter.dart';
 export 'package:slang_flutter/slang_flutter.dart';
 
+import 'translations_ar.g.dart' deferred as l_ar;
 part 'translations_en.g.dart';
 
 /// Supported locales.
@@ -26,7 +27,8 @@ part 'translations_en.g.dart';
 /// - Locale locale = AppLocale.en.flutterLocale // get flutter locale from enum
 /// - if (LocaleSettings.currentLocale == AppLocale.en) // locale check
 enum AppLocale with BaseAppLocale<AppLocale, Translations> {
-  en(languageCode: 'en');
+  en(languageCode: 'en'),
+  ar(languageCode: 'ar');
 
   const AppLocale({
     required this.languageCode,
@@ -46,6 +48,9 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
     switch (this) {
       case AppLocale.en:
         return TranslationsEn(overrides: overrides, cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
+      case AppLocale.ar:
+        await l_ar.loadLibrary();
+        return l_ar.TranslationsAr(overrides: overrides, cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
     }
   }
 
@@ -54,6 +59,8 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
     switch (this) {
       case AppLocale.en:
         return TranslationsEn(overrides: overrides, cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
+      case AppLocale.ar:
+        return l_ar.TranslationsAr(overrides: overrides, cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
     }
   }
 
@@ -144,14 +151,15 @@ class AppLocaleUtils extends BaseAppLocaleUtils<AppLocale, Translations> {
 
 // interfaces generated as mixins
 
-mixin PageData2 {
+mixin PageData {
   String get title;
-  String? get content => null;
+  String get subtitle;
+  String get imagePath;
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! PageData2) return false;
+    if (other is! PageData) return false;
 
     final fields = $fields;
     final otherFields = other.$fields;
@@ -173,5 +181,5 @@ mixin PageData2 {
     return result;
   }
 
-  List<Object?> get $fields => [title, content];
+  List<Object?> get $fields => [title, subtitle, imagePath];
 }

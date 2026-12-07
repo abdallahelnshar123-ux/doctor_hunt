@@ -1,27 +1,57 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../features/common/auth/data/models/user/my_user.dart';
+import '../../../../features/common/auth/domain/entity/user/app_user.dart';
 
-class UserState extends Equatable {
-  final MyUser? user;
+abstract class UserState extends Equatable {
+  final AppUserEntity? user;
   final String? favoriteError;
 
   const UserState({this.user, this.favoriteError});
 
   bool get isAuthenticated => user != null;
 
-  UserState copyWith({
-    MyUser? user,
-    String? favoriteError,
-    bool clearError = false,
-    bool clearUser = false,
-  }) {
-    return UserState(
-      user: clearUser ? null : (user ?? this.user),
-      favoriteError: clearError ? null : (favoriteError ?? this.favoriteError),
-    );
-  }
-
   @override
   List<Object?> get props => [user, favoriteError];
+}
+
+class UserDataState extends UserState {
+  const UserDataState({super.user, super.favoriteError});
+}
+
+class UserLoadingState extends UserState {
+  const UserLoadingState({super.user, super.favoriteError});
+}
+
+class UserErrorState extends UserState {
+  final String message;
+
+  const UserErrorState({
+    super.user,
+    super.favoriteError,
+    required this.message,
+  });
+
+  @override
+  List<Object?> get props => [user, favoriteError, message];
+}
+
+class UserDetailsUpdateLoadingState extends UserState {
+  const UserDetailsUpdateLoadingState({super.user, super.favoriteError});
+}
+
+class UserDetailsUpdateSuccessState extends UserState {
+  const UserDetailsUpdateSuccessState({super.user, super.favoriteError});
+}
+
+class UserDetailsUpdateErrorState extends UserState {
+  final String message;
+
+  const UserDetailsUpdateErrorState({
+    super.user,
+    super.favoriteError,
+    required this.message,
+  });
+
+  @override
+  List<Object?> get props => [user, favoriteError, message];
 }

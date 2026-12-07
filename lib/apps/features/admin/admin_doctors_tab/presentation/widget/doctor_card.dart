@@ -1,7 +1,7 @@
 part of '../screens/admin_doctors_tab.dart';
 
 class DoctorCard extends StatelessWidget {
-  final Doctor doctor;
+  final DoctorEntity doctor;
 
   const DoctorCard({super.key, required this.doctor});
 
@@ -16,19 +16,11 @@ class DoctorCard extends StatelessWidget {
       child: Row(
         spacing: 15,
         children: [
-          Container(
+          CustomCachedNetworkImage(
+            imgUrl: doctor.image,
             width: context.width * 0.18,
             height: context.width * 0.18,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              image: DecorationImage(
-                fit: .cover,
-                image: doctor.imageUrl != null && doctor.imageUrl!.isNotEmpty
-                    ? CachedNetworkImageProvider(doctor.imageUrl!)
-                    : AssetImage(AppAssets.images.testDoctorImage.path)
-                          as ImageProvider,
-              ),
-            ),
+            borderRadius: BorderRadius.circular(12),
           ),
           Expanded(
             child: Column(
@@ -40,7 +32,7 @@ class DoctorCard extends StatelessWidget {
                   overflow: .ellipsis,
                 ),
                 Text(
-                  doctor.specialty.name,
+                  doctor.specialty.localizedName(),
                   style: context.medium12.textSecondary.rubik,
                   overflow: .ellipsis,
                 ),
@@ -59,22 +51,22 @@ class DoctorCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
             ),
             side: BorderSide(width: 0, color: AppColors.transparent),
-            backgroundColor: doctor.active
+            backgroundColor: !doctor.disabled
                 ? AppColors.brandPrimary20
                 : AppColors.statusErrorSurface,
             avatarBoxConstraints: .tightFor(width: 15),
             avatar: Icon(
               Icons.circle,
               size: 10,
-              color: doctor.active
+              color: !doctor.disabled
                   ? AppColors.brandPrimaryDark
                   : AppColors.statusError,
             ),
             label: Text(
-              doctor.active
-                  ? t.admin.doctorsTab.active
-                  : t.admin.doctorsTab.inactive,
-              style: doctor.active
+              !doctor.disabled
+                  ? t.features.admin.adminDoctorsTab.enabled
+                  : t.features.admin.adminDoctorsTab.disabled,
+              style: !doctor.disabled
                   ? context.medium10.brandPrimaryDark.rubik
                   : context.regular10.statusError.rubik,
             ),

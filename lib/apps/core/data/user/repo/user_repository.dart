@@ -7,11 +7,11 @@ import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
 import 'package:doctor_hunt/apps/core/mapper/exception_mapper.dart';
 import 'package:doctor_hunt/apps/core/network/cloudinary/cloudinary_service.dart';
-import 'package:doctor_hunt/apps/features/common/auth/data/mappers/my_user_dto_mapper.dart';
-import 'package:doctor_hunt/apps/features/common/auth/data/models/user/my_user.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/service/firebase_services/user_firestore_service.dart';
-import 'package:doctor_hunt/generated/translations.g.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/app_user.dart';
 import 'package:injectable/injectable.dart';
+
+import '../../../../features/common/auth/data/mappers/user_mapper.dart';
 
 @injectable
 class UserRepository {
@@ -38,27 +38,24 @@ class UserRepository {
     }
   }
 
-  Future<Either<Failure, MyUser>> updateUserProfile({
-    required MyUser user,
+  Future<Either<Failure, AppUserEntity>> updateUserProfile({
+    required AppUserEntity user,
     File? image,
   }) async {
     try {
       String? imageUrl = user.image;
       if (image != null) {
-        try {
-          imageUrl = await _cloudinaryService.uploadImage(file: image);
-        } catch (e) {
-          return Left(ServerFailure(t.errors.someThingWentWrong));
-        }
+        imageUrl = await _cloudinaryService.replaceImage(
+          newImage: image,
+          oldImageUrl: user.image,
+        );
       }
 
-      final updatedUser = user.copyWith(image: imageUrl);
-      final userDto = updatedUser.toMyUserDto();
+      final updatedUser = user.copyWithImage(imageUrl ?? user.image);
+      final userDto = updatedUser.toDto();
 
-      await Future.wait([
-        _firestoreService.updateUser(userDto),
-        _userPrefs.setUser(userDto),
-      ]);
+      await _firestoreService.updateUser(userDto);
+      await _userPrefs.setUser(userDto);
 
       return Right(updatedUser);
     } on AppException catch (e) {

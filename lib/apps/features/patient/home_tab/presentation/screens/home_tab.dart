@@ -10,8 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/router/app_routes.dart';
-import '../../../../common/auth/data/models/user/my_user.dart';
-import '../widget/categories_widget.dart';
+import '../../../../common/auth/domain/entity/user/app_user.dart';
 import '../widget/popular_doctors_widget.dart';
 import '../widget/top_rated_doctors_widget.dart';
 
@@ -47,7 +46,6 @@ class HomeTab extends StatelessWidget {
                 child: Column(
                   spacing: 20,
                   children: [
-                    const CategoriesWidget(),
                     const PopularDoctorsWidget(),
                     const TopRatedDoctorsWidget(),
                   ],
@@ -67,7 +65,7 @@ class HomeTab extends StatelessWidget {
         child: TextButton.icon(
           icon: Icon(Icons.search),
           style: ButtonStyle(
-            alignment: .centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             fixedSize: WidgetStatePropertyAll(Size(context.width - 40, 65)),
             shape: WidgetStatePropertyAll(
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -83,30 +81,32 @@ class HomeTab extends StatelessWidget {
           onPressed: () {
             const FindDoctorsRoute().push(context);
           },
-          label: Text(t.home.search),
+          label: Text(t.features.patient.homeTab.search),
         ),
       ),
     );
   }
 
   PreferredSizeWidget _customAppBar({required BuildContext context}) {
-    final user = context.select<UserBloc, MyUser?>((bloc) => bloc.currentUser);
+    final user = context.select<UserBloc, AppUserEntity?>(
+      (bloc) => bloc.currentUser,
+    );
     return AppBar(
       toolbarHeight: 90,
       backgroundColor: AppColors.brandPrimary,
       title: Text.rich(
         TextSpan(
-          text: t.home.welcome(Name: user?.name ?? ''),
+          text: t.features.patient.homeTab.welcome(Name: user?.name ?? ''),
           style: context.light20.bgPrimary.rubik,
           children: [
             TextSpan(
-              text: '\n${t.home.findDoctor}',
+              text: '\n${t.features.patient.homeTab.findDoctor}',
               style: context.bold24.bgPrimary.rubik,
             ),
           ],
         ),
       ),
-      actionsPadding: EdgeInsets.only(right: 20),
+      actionsPadding: EdgeInsetsDirectional.only(end: 20),
       actions: [
         CircleAvatar(
           foregroundImage: (user?.image?.isNotEmpty ?? false)

@@ -13,11 +13,11 @@ import 'package:kf_drawer/kf_drawer.dart';
 import '../../../../../core/di/di.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/dialog_utils.dart';
-import '../../../../common/auth/data/models/user/my_user.dart';
+import '../../../../common/auth/domain/entity/user/app_user.dart';
 import '../../../../common/auth/presentation/controller/auth/auth_bloc.dart';
 import '../../../../common/auth/presentation/controller/auth/auth_event.dart';
 import '../../../../common/auth/presentation/controller/auth/auth_state.dart';
-import '../../../appointments_tab/presentation/screens/appointments_tab.dart';
+import '../../../../common/appointments_management/presentation/screens/appointments_tab.dart';
 import '../../../favourite_tab/presentation/controller/favourite_doctors_bloc.dart';
 import '../../../favourite_tab/presentation/screens/favorite_tab.dart';
 import '../../../home_tab/presentation/screens/home_tab.dart';
@@ -25,9 +25,16 @@ import '../../../home_tab/presentation/screens/home_tab.dart';
 class PatientMainScreen extends HookWidget {
   const PatientMainScreen({super.key});
 
+  static const String _homeAlias = 'home';
+  static const String _favouriteAlias = 'favourite';
+  static const String _appointmentsAlias = 'appointments';
+  static const String _settingsAlias = 'settings';
+
   @override
   Widget build(BuildContext context) {
-    final user = context.select<UserBloc, MyUser?>((bloc) => bloc.currentUser);
+    final user = context.select<UserBloc, AppUserEntity?>(
+      (bloc) => bloc.currentUser,
+    );
 
     final selectedIndex = useValueNotifier<int>(0);
     final isDrawerOpen = useValueNotifier<bool>(false);
@@ -38,7 +45,7 @@ class PatientMainScreen extends HookWidget {
         create: (context) => getIt<FavouriteDoctorsBloc>(),
         child: FavoriteTab(),
       ),
-      PatientAppointmentsTab(),
+      const AppointmentsTab(),
       SettingsTab(),
     ]);
 
@@ -50,10 +57,10 @@ class PatientMainScreen extends HookWidget {
               if (selectedIndex.value == 0) return;
               selectedIndex.value = 0;
             },
-            alias: t.patientMain.home,
+            alias: _homeAlias,
             icon: buildDrawerIcon(iconName: AppAssets.icons.homeIcon.path),
             text: Text(
-              t.patientMain.home,
+              t.features.patient.mainScreen.home,
               style: context.regular16.white.rubik,
             ),
             page: tabsList.value[0],
@@ -64,10 +71,10 @@ class PatientMainScreen extends HookWidget {
 
               selectedIndex.value = 1;
             },
-            alias: t.patientMain.favourite,
+            alias: _favouriteAlias,
             icon: buildDrawerIcon(iconName: AppAssets.icons.favouriteIcon.path),
             text: Text(
-              t.patientMain.favourite,
+              t.features.patient.mainScreen.favourite,
               style: context.regular16.white.rubik,
             ),
             page: tabsList.value[1],
@@ -79,12 +86,12 @@ class PatientMainScreen extends HookWidget {
 
               selectedIndex.value = 2;
             },
-            alias: t.patientMain.appointment,
+            alias: _appointmentsAlias,
             icon: buildDrawerIcon(
               iconName: AppAssets.icons.appointmentsIcon.path,
             ),
             text: Text(
-              t.patientMain.appointment,
+              t.features.patient.mainScreen.appointments,
               style: context.regular16.white.rubik,
             ),
             page: tabsList.value[2],
@@ -94,17 +101,18 @@ class PatientMainScreen extends HookWidget {
               if (selectedIndex.value == 3) return;
               selectedIndex.value = 3;
             },
-            alias: t.patientMain.settings,
+            alias: _settingsAlias,
             icon: buildDrawerIcon(iconName: AppAssets.icons.settingsIcon.path),
             text: Text(
-              t.patientMain.settings,
+              t.features.patient.mainScreen.settings,
               style: context.regular16.white.rubik,
             ),
             page: tabsList.value[3],
           ),
         ],
-        initialPage: tabsList.value[0],
+        initialPage: tabsList.value[selectedIndex.value],
       ),
+      [LocaleSettings.currentLocale],
     );
     useEffect(() {
       return () => drawerController.dispose();
@@ -117,15 +125,19 @@ class PatientMainScreen extends HookWidget {
         } else if (state is LogoutErrorState) {
           DialogUtils.hideLoading(context: context);
           DialogUtils.showMessage(
-            posActionText: t.dialog.ok,
-            title: t.dialog.error,
+            posActionText: t.core.dialogs.ok,
+            title: t.core.dialogs.error,
             context: context,
             message: state.message,
           );
+        } else if (state is UserUnauthenticatedState) {
+          DialogUtils.hideLoading(context: context);
         }
       },
       listenWhen: (previous, current) {
-        return current is LogoutLoadingState || current is LogoutErrorState;
+        return current is LogoutLoadingState ||
+            current is LogoutErrorState ||
+            current is UserUnauthenticatedState;
       },
       child: SafeArea(
         top: false,
@@ -151,7 +163,10 @@ class PatientMainScreen extends HookWidget {
     );
   }
 
-  Widget _buildHeader({required BuildContext context, required MyUser? user}) {
+  Widget _buildHeader({
+    required BuildContext context,
+    required AppUserEntity? user,
+  }) {
     return ListTile(
       contentPadding: EdgeInsets.all(16),
       leading: CircleAvatar(
@@ -216,26 +231,24 @@ class PatientMainScreen extends HookWidget {
 
                       switch (index) {
                         case 0:
-                          drawerController.selectItem(t.patientMain.home);
+                          drawerController.selectItem(_homeAlias);
                           selectedIndex.value = 0;
                           break;
                         case 1:
-                          drawerController.selectItem(t.patientMain.favourite);
+                          drawerController.selectItem(_favouriteAlias);
                           selectedIndex.value = 1;
                           break;
                         case 2:
-                          drawerController.selectItem(
-                            t.patientMain.appointment,
-                          );
+                          drawerController.selectItem(_appointmentsAlias);
                           selectedIndex.value = 2;
 
                           break;
                         case 3:
-                          drawerController.selectItem(t.patientMain.settings);
+                          drawerController.selectItem(_settingsAlias);
                           selectedIndex.value = 3;
                           break;
                         default:
-                          drawerController.selectItem(t.patientMain.home);
+                          drawerController.selectItem(_homeAlias);
                           selectedIndex.value = 0;
                       }
                     },
@@ -293,16 +306,16 @@ class PatientMainScreen extends HookWidget {
       onPressed: () {
         DialogUtils.showMessage(
           context: context,
-          message: t.settings.logoutConfirmation,
-          title: t.settings.logout,
-          posActionText: t.dialog.ok,
+          message: t.features.patient.settingsTab.logoutConfirmation,
+          title: t.features.patient.settingsTab.logout,
+          posActionText: t.core.dialogs.ok,
           posAction: () {
             context.read<AuthBloc>().add(LogoutRequested());
           },
-          negActionText: t.dialog.cancel,
+          negActionText: t.core.dialogs.cancel,
         );
       },
-      label: Text(t.settings.logout),
+      label: Text(t.features.patient.settingsTab.logout),
     );
   }
 

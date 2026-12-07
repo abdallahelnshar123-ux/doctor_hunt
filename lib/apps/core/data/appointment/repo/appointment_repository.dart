@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/mappers/appointment_mapper.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/models/appointment.dart';
 import 'package:doctor_hunt/apps/core/data/appointment/service/appointment_firestore_service.dart';
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
+import 'package:doctor_hunt/apps/core/data/appointment/service/review_batch_firestore_service.dart';
+import 'package:doctor_hunt/apps/core/data/models/doctor/review.dart';
 import 'package:doctor_hunt/apps/core/exceptions/app_exceptions.dart';
 import 'package:doctor_hunt/apps/core/failure/failure.dart';
-import 'package:doctor_hunt/apps/core/mapper/doctor_dto_mapper.dart';
 import 'package:doctor_hunt/apps/core/mapper/exception_mapper.dart';
-import 'package:doctor_hunt/apps/features/patient/appointments_tab/data/mappers/appointment_mapper.dart';
-import 'package:doctor_hunt/apps/features/patient/appointments_tab/data/models/appointment/appointment.dart';
-import 'package:doctor_hunt/apps/features/patient/appointments_tab/data/service/review_batch_firestore_service.dart';
+import 'package:doctor_hunt/apps/core/mapper/review_dto_mapper.dart';
 import 'package:injectable/injectable.dart';
 
 @injectable
@@ -42,12 +42,49 @@ class AppointmentRepository {
     }
   }
 
+  Future<Either<Failure, List<DateTime>>> getBookedSlotTimesInRange({
+    required String doctorId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final bookedTimes = await _firestoreService.getBookedSlotTimesInRange(
+        doctorId: doctorId,
+        startDate: startDate,
+        endDate: endDate,
+      );
+
+      return Right(bookedTimes);
+    } on AppException catch (e) {
+      return Left(e.toFailure());
+    } catch (e) {
+      return Left(UnexpectedFailure(e.toString()));
+    }
+  }
+
   Stream<Either<Failure, List<Appointment>>> getPatientAppointmentsStream(
     String patientId,
   ) async* {
     try {
       await for (final dtos in _firestoreService.getPatientAppointmentsStream(
         patientId,
+      )) {
+        final appointments = dtos.map((dto) => dto.toAppointment()).toList();
+        yield Right(appointments);
+      }
+    } on AppException catch (e) {
+      yield Left(e.toFailure());
+    } catch (e) {
+      yield Left(UnexpectedFailure(e.toString()));
+    }
+  }
+
+  Stream<Either<Failure, List<Appointment>>> getDoctorAppointmentsStream(
+    String doctorId,
+  ) async* {
+    try {
+      await for (final dtos in _firestoreService.getDoctorAppointmentsStream(
+        doctorId,
       )) {
         final appointments = dtos.map((dto) => dto.toAppointment()).toList();
         yield Right(appointments);
@@ -71,13 +108,15 @@ class AppointmentRepository {
   }
 
   Future<Either<Failure, Unit>> addReviewAndUpdateDoctor({
-    required Doctor updatedDoctor,
-    required Appointment updatedAppointment,
+    required String appointmentId,
+    required String doctorId,
+    required Review review,
   }) async {
     try {
       await _reviewBatchService.addReviewAndUpdateAppointment(
-        updatedDoctorDto: updatedDoctor.toDoctorDto(),
-        updatedAppointmentDto: updatedAppointment.toAppointmentDto(),
+        appointmentId: appointmentId,
+        doctorId: doctorId,
+        reviewDto: review.toDto(),
       );
       return const Right(unit);
     } on AppException catch (e) {
@@ -87,13 +126,10 @@ class AppointmentRepository {
     }
   }
 
-  Stream<Either<Failure, List<Appointment>>> getAdminAppointmentsStream(
-    String adminId,
-  ) async* {
+  Stream<Either<Failure, List<Appointment>>>
+  getAdminAppointmentsStream() async* {
     try {
-      await for (final dtos in _firestoreService.getAdminAppointmentsStream(
-        adminId,
-      )) {
+      await for (final dtos in _firestoreService.getAdminAppointmentsStream()) {
         final appointments = dtos.map((dto) => dto.toAppointment()).toList();
         yield Right(appointments);
       }
@@ -110,6 +146,25 @@ class AppointmentRepository {
   ) async {
     try {
       await _firestoreService.updateAppointmentStatus(appointmentId, status);
+      return const Right(unit);
+    } on AppException catch (e) {
+      return Left(e.toFailure());
+    } catch (e) {
+      return Left(UnexpectedFailure(e.toString()));
+    }
+  }
+
+  Future<Either<Failure, Unit>> cancelAppointment({
+    required String appointmentId,
+    required String doctorId,
+    required DateTime sessionTime,
+  }) async {
+    try {
+      await _firestoreService.cancelAppointment(
+        appointmentId: appointmentId,
+        doctorId: doctorId,
+        sessionTime: sessionTime,
+      );
       return const Right(unit);
     } on AppException catch (e) {
       return Left(e.toFailure());

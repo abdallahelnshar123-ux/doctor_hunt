@@ -11,27 +11,26 @@ class ImageService {
   static final ImagePicker _picker = ImagePicker();
 
   Future<File> pickImage() async {
-    var status = await Permission.photos.request();
+    final status = await Permission.photos.request();
 
-    if (status.isGranted) {
+    if (status.isGranted || status.isLimited) {
       final XFile? pickedFile = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 70,
       );
 
-      if (pickedFile == null) throw CancelledByUserException();
+      if (pickedFile == null) throw const CancelledByUserException();
+
       final CroppedFile? croppedFile = await ImageCropper().cropImage(
         sourcePath: pickedFile.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
       );
 
-      if (croppedFile == null) throw CancelledByUserException();
+      if (croppedFile == null) throw const CancelledByUserException();
 
-      final file = File(croppedFile.path);
-
-      return file;
+      return File(croppedFile.path);
     } else {
-      throw CancelledByUserException();
+      throw const PhotoPermissionDeniedException();
     }
   }
 }

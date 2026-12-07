@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctor_hunt/apps/core/extensions/context_extensions.dart';
 import 'package:doctor_hunt/apps/core/presentation/controller/user/user_bloc.dart';
 import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
@@ -14,9 +13,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-import '../../../../../core/data/models/doctor/doctor.dart';
+import '../../../../common/auth/domain/entity/user/doctor.dart';
 import '../../../../../core/router/app_routes.dart';
-import '../../../../common/auth/data/models/user/my_user.dart';
+
+import '../../../../common/auth/domain/entity/user/app_user.dart';
 import '../controller/admin_doctors_bloc.dart';
 import '../widget/admin_doctors_shimmer.dart';
 import '../widget/tab_bar_widget.dart';
@@ -53,7 +53,6 @@ class AdminDoctorsTab extends HookWidget {
         child: Scaffold(
           floatingActionButtonLocation:
               FloatingActionButtonLocation.endContained,
-          appBar: AdminAppbar(title: t.admin.main.doctors),
           resizeToAvoidBottomInset: false,
           floatingActionButton: searchFocusNode.hasFocus
               ? null
@@ -67,7 +66,7 @@ class AdminDoctorsTab extends HookWidget {
                 child: Builder(
                   builder: (context) {
                     return SearchTextFieldWidget(
-                      hintText: t.admin.doctorsTab.searchDoctors,
+                      hintText: t.features.admin.adminDoctorsTab.searchDoctors,
                       borderRadius: 12,
                       focusNode: searchFocusNode,
                       controller: searchController,
@@ -107,17 +106,14 @@ class AdminDoctorsTab extends HookWidget {
                   padding: const EdgeInsets.fromLTRB(40, 70, 40, 40),
                   children: [
                     Text(
-                      t.admin.doctorsTab.noDoctorsFound,
+                      t.features.admin.adminDoctorsTab.noDoctorsFound,
                       style: context.bold16.textPrimary.rubik.copyWith(
                         height: 2,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     Text(
-                      t
-                          .admin
-                          .doctorsTab
-                          .noDoctorNameOrSpecialtyMatchSearch,
+                      t.features.admin.adminDoctorsTab.noDoctorNameOrSpecialtyMatchSearch,
                       style: context.regular12.textSecondary.rubik,
                       textAlign: TextAlign.center,
                     ),
@@ -144,12 +140,12 @@ class AdminDoctorsTab extends HookWidget {
                 padding: const EdgeInsets.fromLTRB(40, 70, 40, 40),
                 children: [
                   Text(
-                    t.admin.doctorsTab.noDoctors,
+                    t.features.admin.adminDoctorsTab.noDoctors,
                     style: context.bold16.textPrimary.rubik.copyWith(height: 2),
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    t.admin.doctorsTab.noDoctorsToSearchAddSome,
+                    t.features.admin.adminDoctorsTab.noDoctorsToSearchAddSome,
                     style: context.regular12.textSecondary.rubik,
                     textAlign: TextAlign.center,
                   ),
@@ -191,7 +187,7 @@ class AdminDoctorsTab extends HookWidget {
         const AddDoctorRoute().push(context);
       },
       label: Text(
-        t.admin.doctorsTab.addDoctor,
+        t.features.admin.adminDoctorsTab.createDoctor,
         style: context.regular12.white.rubik,
       ),
       icon: Icon(Icons.add_rounded, fontWeight: .w700),

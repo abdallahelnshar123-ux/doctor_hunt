@@ -1,26 +1,24 @@
 import 'dart:async';
 
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
 import 'package:doctor_hunt/apps/core/data/session/user_session_manager.dart';
 import 'package:doctor_hunt/apps/core/data/shared_prefs/user_pref.dart';
 import 'package:doctor_hunt/apps/core/di/di.dart';
-import 'package:doctor_hunt/apps/core/presentation/controller/user/user_bloc.dart';
 import 'package:doctor_hunt/apps/features/admin/add_doctor_screen/presentation/controller/add_doctors_bloc.dart';
 import 'package:doctor_hunt/apps/features/admin/add_doctor_screen/presentation/screens/add_doctor_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/admin_doctors_tab/presentation/controller/admin_doctors_bloc.dart';
 import 'package:doctor_hunt/apps/features/admin/admin_main_screen/presentation/screens/admin_main_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/admin_profile_screen/presentation/screens/admin_profile_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/doctor_details_screen/presentation/controller/admin_doctor_action_bloc.dart';
-import 'package:doctor_hunt/apps/features/admin/update_doctor_details_screen/presentation/controller/update_doctor_details_bloc.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/patient_login_screen.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/register_screen.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/patient_register_screen.dart';
 import 'package:doctor_hunt/apps/features/common/choose_role/presentation/screens/choose_role_screen.dart';
 import 'package:doctor_hunt/apps/features/common/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:doctor_hunt/apps/features/doctor/doctor_profile_screen/screen/doctor_profile_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/doctor_details_screen/presentation/screens/doctor_details_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/find_doctors_screen/presentation/screens/find_doctors_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/home_tab/presentation/controller/patient_doctors_bloc.dart';
-import 'package:doctor_hunt/apps/features/patient/patient_profile_screen/presentation/controller/patient_profile_bloc.dart';
 import 'package:doctor_hunt/apps/features/patient/patient_profile_screen/presentation/screens/patient_profile_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/popular_doctor_screen/presentation/screens/popular_doctor_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/privacy_policy_screen/presentation/screens/privacy_policy_screen.dart';
@@ -28,21 +26,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/admin/admin_profile_screen/presentation/controller/admin_profile_bloc.dart';
 import '../../features/admin/appointment_details_screen/presentation/screens/admin_appointment_details_screen.dart';
-import '../../features/admin/doctor_availability_screen/presentation/controller/doctor_availability_bloc.dart';
-import '../../features/admin/doctor_availability_screen/presentation/screens/doctor_availability_screen.dart';
 import '../../features/admin/doctor_details_screen/presentation/screens/admin_doctor_details_screen.dart';
-import '../../features/admin/update_doctor_details_screen/presentation/screens/update_doctor_details_screen.dart';
-import '../../features/common/auth/data/models/user/my_user.dart';
+import '../../features/common/auth/domain/entity/user/app_user.dart';
+import '../../features/common/auth/domain/entity/user/user_roles.dart';
 import '../../features/common/auth/presentation/screens/admin_login_screen.dart';
-import '../../features/patient/appointment_details_screen/presentation/screens/patient_appointment_details_screen.dart';
-import '../../features/patient/appointments_tab/data/models/appointment/appointment.dart';
+import '../../features/common/auth/presentation/screens/doctor_login_screen.dart';
+import '../../features/doctor/doctor_avaiability_screen/controller/doctor_availability_bloc.dart';
+import '../../features/doctor/doctor_avaiability_screen/screen/doctor_availability_screen.dart';
+import '../../features/doctor/doctor_main_screen/screen/doctor_main_screen.dart';
+import '../../features/doctor/doctor_onboarding_screen/controller/doctor_onboarding_bloc.dart';
+import '../../features/doctor/doctor_onboarding_screen/screen/doctor_onboarding_screen.dart';
+import '../../features/common/appointments_management/presentation/screens/appointment_details_screen.dart';
+import '../data/appointment/models/appointment.dart';
 import '../../features/patient/main_screen/presentation/screens/patient_main_screen.dart';
 import '../../features/patient/select_time_screen/presentation/controller/select_time_bloc.dart';
 import '../../features/patient/select_time_screen/presentation/controller/select_time_event.dart';
 import '../../features/patient/select_time_screen/presentation/screens/select_time_screen.dart';
 import '../data/models/doctor/doctor_availability.dart';
+import '../../features/common/clinic_location_picker/presentation/controller/clinic_location_picker_bloc.dart';
+import '../../features/common/clinic_location_picker/presentation/screens/clinic_location_picker_screen.dart';
+import '../../../generated/translations.g.dart';
 
 part 'app_routes.g.dart';
 
@@ -66,13 +70,23 @@ class PatientLoginRoute extends GoRouteData with $PatientLoginRoute {
   }
 }
 
-@TypedGoRoute<RegisterRoute>(path: '/register')
-class RegisterRoute extends GoRouteData with $RegisterRoute {
-  const RegisterRoute();
+@TypedGoRoute<DoctorLoginRoute>(path: '/doctor_login')
+class DoctorLoginRoute extends GoRouteData with $DoctorLoginRoute {
+  const DoctorLoginRoute();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const RegisterScreen();
+    return const DoctorLoginScreen();
+  }
+}
+
+@TypedGoRoute<PatientRegisterRoute>(path: '/register')
+class PatientRegisterRoute extends GoRouteData with $PatientRegisterRoute {
+  const PatientRegisterRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PatientRegisterScreen();
   }
 }
 
@@ -105,12 +119,23 @@ class AdminMainRoute extends GoRouteData with $AdminMainRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    final user = context.select<UserBloc, MyUser?>((bloc) => bloc.currentUser);
     return BlocProvider(
       create: (context) =>
-          getIt<AdminDoctorsBloc>()
-            ..add(AdminGetDoctorsRequested(user?.id ?? '')),
+          getIt<AdminDoctorsBloc>()..add(AdminGetDoctorsRequested()),
       child: const AdminMainScreen(),
+    );
+  }
+}
+
+@TypedGoRoute<DoctorMainRoute>(path: '/doctor_main')
+class DoctorMainRoute extends GoRouteData with $DoctorMainRoute {
+  const DoctorMainRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlocProvider(
+      create: (context) => getIt<DoctorAvailabilityBloc>(),
+      child: const DoctorMainScreen(),
     );
   }
 }
@@ -139,7 +164,28 @@ class PatientAppointmentDetailsRoute extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return PatientAppointmentDetailsScreen(appointment: $extra);
+    return AppointmentDetailsScreen(
+      appointment: $extra,
+      userRole: UserRoles.patient,
+    );
+  }
+}
+
+@TypedGoRoute<DoctorAppointmentDetailsRoute>(
+  path: '/doctor_appointment_details',
+)
+class DoctorAppointmentDetailsRoute extends GoRouteData
+    with $DoctorAppointmentDetailsRoute {
+  const DoctorAppointmentDetailsRoute(this.$extra);
+
+  final Appointment $extra;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return AppointmentDetailsScreen(
+      appointment: $extra,
+      userRole: UserRoles.doctor,
+    );
   }
 }
 
@@ -207,7 +253,7 @@ class PatientDoctorDetailsRoute extends GoRouteData
     with $PatientDoctorDetailsRoute {
   const PatientDoctorDetailsRoute(this.$extra);
 
-  final Doctor $extra;
+  final DoctorEntity $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -219,14 +265,11 @@ class PatientDoctorDetailsRoute extends GoRouteData
 class PatientProfileRoute extends GoRouteData with $PatientProfileRoute {
   const PatientProfileRoute(this.$extra);
 
-  final MyUser $extra;
+  final AppUserEntity $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BlocProvider(
-      create: (context) => getIt<PatientProfileBloc>(),
-      child: PatientProfileScreen(user: $extra),
-    );
+    return PatientProfileScreen(user: $extra);
   }
 }
 
@@ -234,14 +277,11 @@ class PatientProfileRoute extends GoRouteData with $PatientProfileRoute {
 class AdminProfileRoute extends GoRouteData with $AdminProfileRoute {
   const AdminProfileRoute(this.$extra);
 
-  final MyUser $extra;
+  final AppUserEntity $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BlocProvider(
-      create: (context) => getIt<AdminProfileBloc>(),
-      child: AdminProfileScreen(user: $extra),
-    );
+    return AdminProfileScreen(user: $extra);
   }
 }
 
@@ -260,7 +300,7 @@ class AdminDoctorDetailsRoute extends GoRouteData
     with $AdminDoctorDetailsRoute {
   const AdminDoctorDetailsRoute(this.$extra);
 
-  final Doctor $extra;
+  final DoctorEntity $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -271,36 +311,45 @@ class AdminDoctorDetailsRoute extends GoRouteData
   }
 }
 
-@TypedGoRoute<AdminUpdateDoctorDetailsRoute>(
-  path: '/admin_update_doctor_details',
-)
-class AdminUpdateDoctorDetailsRoute extends GoRouteData
-    with $AdminUpdateDoctorDetailsRoute {
-  const AdminUpdateDoctorDetailsRoute(this.$extra);
-
-  final Doctor $extra;
+@TypedGoRoute<DoctorProfileRoute>(path: '/doctor_profile')
+class DoctorProfileRoute extends GoRouteData with $DoctorProfileRoute {
+  const DoctorProfileRoute();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BlocProvider(
-      create: (context) => getIt<UpdateDoctorDetailsBloc>(),
-      child: UpdateDoctorDetailsScreen(doctor: $extra),
-    );
+    final user = getIt<UserSessionManager>().currentUser;
+    if (user is! DoctorEntity) {
+      return Scaffold(
+        body: Center(child: Text(t.core.errors.userNotAuthenticated)),
+      );
+    }
+    return DoctorProfileScreen(user: user);
   }
 }
 
 @TypedGoRoute<DoctorAvailabilityRoute>(path: '/doctor_availability')
 class DoctorAvailabilityRoute extends GoRouteData
     with $DoctorAvailabilityRoute {
-  const DoctorAvailabilityRoute(this.$extra);
-
-  final Doctor $extra;
+  const DoctorAvailabilityRoute();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return BlocProvider(
       create: (context) => getIt<DoctorAvailabilityBloc>(),
-      child: DoctorAvailabilityScreen(doctor: $extra),
+      child: const DoctorAvailabilityScreen(),
+    );
+  }
+}
+
+@TypedGoRoute<DoctorOnboardingRoute>(path: '/doctor_onboarding')
+class DoctorOnboardingRoute extends GoRouteData with $DoctorOnboardingRoute {
+  const DoctorOnboardingRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlocProvider(
+      create: (context) => getIt<DoctorOnboardingBloc>(),
+      child: const DoctorOnboardingScreen(),
     );
   }
 }
@@ -309,11 +358,11 @@ class DoctorAvailabilityRoute extends GoRouteData
 class SelectTimeRoute extends GoRouteData with $SelectTimeRoute {
   const SelectTimeRoute(this.$extra);
 
-  final Doctor $extra;
+  final DoctorEntity $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    final Doctor doctor = state.extra as Doctor;
+    final doctor = $extra;
     return BlocProvider(
       create: (context) => getIt<SelectTimeBloc>()
         ..add(
@@ -323,7 +372,33 @@ class SelectTimeRoute extends GoRouteData with $SelectTimeRoute {
             startDate: DateTime.now(),
           ),
         ),
-      child: SelectTimeScreen(doctor: $extra),
+      child: SelectTimeScreen(doctor: doctor),
+    );
+  }
+}
+
+@TypedGoRoute<ClinicLocationPickerRoute>(path: '/clinic_location_picker')
+class ClinicLocationPickerRoute extends GoRouteData
+    with $ClinicLocationPickerRoute {
+  const ClinicLocationPickerRoute({
+    this.initialLat,
+    this.initialLng,
+    this.initialAddress,
+  });
+
+  final double? initialLat;
+  final double? initialLng;
+  final String? initialAddress;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlocProvider(
+      create: (context) => getIt<ClinicLocationPickerBloc>(),
+      child: ClinicLocationPickerScreen(
+        initialLat: initialLat,
+        initialLng: initialLng,
+        initialAddress: initialAddress,
+      ),
     );
   }
 }
@@ -341,6 +416,18 @@ class GoRouterRefreshStream extends ChangeNotifier {
     _subscription.cancel();
     super.dispose();
   }
+}
+
+bool isDoctorProfileIncomplete(AppUserEntity? user) {
+  if (user is DoctorEntity) {
+    final hasNoImage = user.image == null || user.image!.trim().isEmpty;
+    final hasNoPhone = user.phone == null || user.phone!.trim().isEmpty;
+    final hasNoFee = user.consultationFee == null || user.consultationFee! <= 0;
+    final hasNoAvailability =
+        user.availability == null || user.availability!.workingDays.isEmpty;
+    return hasNoImage || hasNoPhone || hasNoFee || hasNoAvailability;
+  }
+  return false;
 }
 
 GoRouter createRouter({
@@ -368,46 +455,108 @@ GoRouter createRouter({
         return null;
       }
 
+      final doctorNeedsOnboarding =
+          user?.role == UserRoles.doctor && isDoctorProfileIncomplete(user);
+
       if (currentLocation == '/') {
         if (isLoggedIn) {
-          return user?.role == UserRoles.admin
-              ? '/admin_main'
-              : '/patient_main';
+          if (user?.role == UserRoles.admin) {
+            return '/admin_main';
+          } else if (user?.role == UserRoles.doctor) {
+            return doctorNeedsOnboarding
+                ? '/doctor_onboarding'
+                : '/doctor_main';
+          } else {
+            return '/patient_main';
+          }
         } else {
           return '/choose_role';
         }
       }
 
-      final protectedRoutes = [
-        '/patient_main',
+      const adminRoutes = {
         '/admin_main',
         '/admin_appointment_details',
-        '/patient_appointment_details',
         '/add_doctor',
+        '/admin_profile',
+        '/admin_doctor_details',
+      };
+
+      const doctorRoutes = {
+        '/doctor_main',
+        '/doctor_onboarding',
+        '/doctor_profile',
+        '/doctor_availability',
+        '/clinic_location_picker',
+        '/doctor_appointment_details',
+      };
+
+      const patientRoutes = {
+        '/patient_main',
+        '/patient_appointment_details',
         '/popular_doctors',
         '/find_doctors',
         '/patient_doctor_details',
         '/patient_profile',
-        '/admin_profile',
-        '/admin_doctor_details',
-        '/admin_update_doctor_details',
-        '/doctor_availability',
         '/select_time',
-      ];
+      };
+
+      const protectedRoutes = {
+        ...adminRoutes,
+        ...doctorRoutes,
+        ...patientRoutes,
+      };
 
       if (protectedRoutes.contains(currentLocation) && !isLoggedIn) {
         return '/choose_role';
       }
 
-      final authRoutes = [
+      const authRoutes = {
         '/choose_role',
         '/patient_login',
         '/admin_login',
+        '/doctor_login',
         '/register',
-      ];
+      };
 
       if (isLoggedIn && authRoutes.contains(currentLocation)) {
-        return user?.role == UserRoles.admin ? '/admin_main' : '/patient_main';
+        if (user?.role == UserRoles.admin) {
+          return '/admin_main';
+        } else if (user?.role == UserRoles.doctor) {
+          return doctorNeedsOnboarding ? '/doctor_onboarding' : '/doctor_main';
+        } else {
+          return '/patient_main';
+        }
+      }
+
+      if (isLoggedIn) {
+        if (user?.role == UserRoles.doctor) {
+          if (adminRoutes.contains(currentLocation) ||
+              patientRoutes.contains(currentLocation)) {
+            return doctorNeedsOnboarding
+                ? '/doctor_onboarding'
+                : '/doctor_main';
+          }
+          if (doctorNeedsOnboarding &&
+              currentLocation != '/doctor_onboarding' &&
+              currentLocation != '/clinic_location_picker') {
+            return '/doctor_onboarding';
+          }
+          if (!doctorNeedsOnboarding &&
+              currentLocation == '/doctor_onboarding') {
+            return '/doctor_main';
+          }
+        }
+        if (user?.role == UserRoles.admin &&
+            (doctorRoutes.contains(currentLocation) ||
+                patientRoutes.contains(currentLocation))) {
+          return '/admin_main';
+        }
+        if (user?.role == UserRoles.patient &&
+            (adminRoutes.contains(currentLocation) ||
+                doctorRoutes.contains(currentLocation))) {
+          return '/patient_main';
+        }
       }
 
       return null;

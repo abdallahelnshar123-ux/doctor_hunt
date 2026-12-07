@@ -1,5 +1,4 @@
 import 'package:buttons_tabbar/buttons_tabbar.dart';
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
 import 'package:doctor_hunt/apps/core/data/models/doctor/time_slot.dart';
 import 'package:doctor_hunt/apps/core/router/app_routes.dart';
 import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
@@ -7,6 +6,7 @@ import 'package:doctor_hunt/apps/core/utils/snack_bar_utils.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_scaffold.dart';
 import 'package:doctor_hunt/apps/core/widgets/main_app_bar.dart';
 import 'package:doctor_hunt/apps/core/widgets/main_empty_list_widget.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:doctor_hunt/apps/features/patient/main_screen/widget/doctor_card_wide.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
@@ -29,7 +29,7 @@ part '../widget/slots_tab.dart';
 class SelectTimeScreen extends HookWidget {
   const SelectTimeScreen({super.key, required this.doctor});
 
-  final Doctor doctor;
+  final DoctorEntity doctor;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class SelectTimeScreen extends HookWidget {
         child: Column(
           spacing: 15,
           children: [
-            MainAppBar(title: t.selectTime.title),
+            MainAppBar(title: t.features.patient.selectTimeScreen.title),
             DoctorCardWide(
               doctor: doctor,
               margin: EdgeInsets.symmetric(horizontal: 20),
@@ -92,13 +92,15 @@ class SelectTimeScreen extends HookWidget {
                                       .weeklyAvailability[index]
                                       .availableSlots
                                       .isEmpty
-                                  ? t.selectTime.noSlotsAvailable
-                                  : t.selectTime.slotAvailable(
-                                      Number: state
-                                          .weeklyAvailability[index]
-                                          .availableSlots
-                                          .length,
-                                    ),
+                                  ? t.features.patient.selectTimeScreen
+                                        .noSlotsAvailable
+                                  : t.features.patient.selectTimeScreen
+                                        .slotAvailable(
+                                          Number: state
+                                              .weeklyAvailability[index]
+                                              .availableSlots
+                                              .length,
+                                        ),
                               text: tabText,
                             );
                           }),
@@ -112,7 +114,8 @@ class SelectTimeScreen extends HookWidget {
                                   .availableSlots
                                   .isEmpty) {
                                 return MainEmptyListWidget(
-                                  title: t.selectTime.noSlotsAvailable,
+                                  title: t.features.patient.selectTimeScreen
+                                      .noSlotsAvailable,
                                 );
                               }
                               return SlotsTab(
@@ -152,7 +155,7 @@ class SelectTimeScreen extends HookWidget {
   Future<dynamic> _buildSuccessDialog(
     BuildContext context,
     DateTime selectedTime,
-    Doctor doctor,
+    DoctorEntity doctor,
   ) {
     return showDialog(
       barrierDismissible: false,
@@ -184,21 +187,21 @@ class SelectTimeScreen extends HookWidget {
                 ),
               ),
               Text(
-                t.appointment.thankYou,
+                t.features.patient.appointmentSuccessDialog.thankYou,
                 style: context.medium38.black.rubik,
                 textAlign: .center,
               ),
               FittedBox(
                 fit: .scaleDown,
                 child: Text(
-                  t.appointment.success,
+                  t.features.patient.appointmentSuccessDialog.success,
                   style: context.regular20.textSecondary.rubik,
                   textAlign: .center,
                 ),
               ),
               SizedBox(height: 30),
               Text(
-                t.appointment.bookingDetails(
+                t.features.patient.appointmentSuccessDialog.bookingDetails(
                   Doctor: doctor.name,
                   Date: DateFormat('MMMM d').format(selectedTime),
                   Time: DateFormat('hh:mm a').format(selectedTime),
@@ -215,7 +218,7 @@ class SelectTimeScreen extends HookWidget {
                   const PatientMainRoute().go(context);
                 },
                 child: Text(
-                  t.appointment.done,
+                  t.features.patient.appointmentSuccessDialog.done,
                   style: context.medium18.white.rubik,
                 ),
               ),

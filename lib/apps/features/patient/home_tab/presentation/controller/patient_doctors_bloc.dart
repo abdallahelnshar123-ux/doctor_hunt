@@ -1,15 +1,19 @@
-import 'package:doctor_hunt/apps/core/data/doctor/repo/doctor_repository.dart';
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
+import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
+import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:rxdart/rxdart.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'patient_doctors_event.dart';
+
 part 'patient_doctors_state.dart';
 
 EventTransformer<T> _debounce<T>(Duration duration) {
-  return (events, mapper) => events.debounceTime(duration).flatMap(mapper);
+  return (events, mapper) => events.debounce(duration).switchMap(mapper);
 }
 
 @injectable
@@ -34,11 +38,11 @@ class PatientDoctorsBloc
     emit(PatientDoctorsLoading());
 
     await emit.forEach(
-      _doctorRepository.getDoctors(adminId: null),
+      _doctorRepository.getDoctors(),
       onData: (result) => result.fold(
-        (failure) => PatientDoctorsError(failure.message),
+        (failure) => PatientDoctorsError(failure.toLocalizedMessage()),
         (doctorsList) {
-          final topRated = List<Doctor>.from(doctorsList)
+          final topRated = List<DoctorEntity>.from(doctorsList)
             ..sort((a, b) => b.rating.rating.compareTo(a.rating.rating));
 
           return PatientDoctorsSuccess(
@@ -47,7 +51,9 @@ class PatientDoctorsBloc
           );
         },
       ),
-      onError: (error, stackTrace) => PatientDoctorsError(error.toString()),
+      onError: (error, stackTrace) => PatientDoctorsError(
+        UnexpectedFailure(error.toString()).toLocalizedMessage(),
+      ),
     );
   }
 
@@ -60,16 +66,20 @@ class PatientDoctorsBloc
       if (event.query == currentState.searchQuery) return;
 
       final trimmedQuery = event.query.trim().toLowerCase();
-      final List<Doctor> filtered;
+      final List<DoctorEntity> filtered;
 
       if (trimmedQuery.isEmpty) {
         filtered = currentState.doctors;
       } else {
         filtered = currentState.doctors.where((doctor) {
-          final nameMatches = doctor.name.toLowerCase().contains(trimmedQuery);
-          final specialtyMatches = doctor.specialty.name.toLowerCase().contains(
-            trimmedQuery,
-          );
+          final nameMatches =
+              SearchUtils.matches(doctor.name, trimmedQuery);
+          final specialtyMatches = SearchUtils.matches(
+                doctor.specialty.localizedName(),
+                trimmedQuery,
+              ) ||
+              SearchUtils.matches(doctor.specialty.en, trimmedQuery) ||
+              SearchUtils.matches(doctor.specialty.ar, trimmedQuery);
           return nameMatches || specialtyMatches;
         }).toList();
       }

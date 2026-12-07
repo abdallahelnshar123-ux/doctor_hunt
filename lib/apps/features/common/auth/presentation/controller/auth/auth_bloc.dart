@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/data/session/user_session_manager.dart';
-import '../../../data/repo/auth_repository.dart';
+import '../../../../../../core/extensions/failure_extension.dart';
+import '../../../../../../core/failure/failure.dart';
 import '../../../data/use_case/login_use_case.dart';
+import '../../../domain/entity/user/user_roles.dart';
+import '../../../domain/repository/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -12,6 +17,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _repository;
   final LoginUseCase _loginUseCase;
   final UserSessionManager _userSessionManager;
+  StreamSubscription<bool>? _authStateSubscription;
 
   AuthBloc(this._repository, this._loginUseCase, this._userSessionManager)
     : super(
@@ -24,6 +30,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ContinueWithGoogleRequested>(_onContinueWithGoogleRequested);
     on<LogoutRequested>(_onLogoutRequested);
     on<ResetPasswordRequested>(_onResetPasswordRequested);
+    on<SessionClearedRequested>(_onSessionClearedRequested);
+
+    _authStateSubscription = _userSessionManager.authStateStream.listen((
+      isLoggedIn,
+    ) {
+      if (!isClosed && !isLoggedIn && state is UserAuthenticatedState) {
+        add(SessionClearedRequested());
+      }
+    });
   }
 
   Future<void> _onLoginRequested(
@@ -37,7 +52,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       role: event.role,
     );
     result.fold(
-      (failure) => emit(LoginWithEmailPasswordErrorState(failure.message)),
+      (failure) =>
+          emit(LoginWithEmailPasswordErrorState(failure.toLocalizedMessage())),
       (user) {
         _userSessionManager.updateUser(user);
         emit(UserAuthenticatedState(user));
@@ -58,7 +74,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) {
-        emit(RegisterWithEmailPasswordErrorState(failure.message));
+        emit(
+          RegisterWithEmailPasswordErrorState(failure.toLocalizedMessage()),
+        );
       },
       (user) {
         emit(RegisterWithEmailPasswordSuccessState());
@@ -71,11 +89,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(ContinueWithGoogleLoadingState());
-    final result = await _repository.continueWithGoogle();
+    final result = await _loginUseCase.continueWithGoogle(
+      role: UserRoles.patient,
+    );
 
     result.fold(
       (failure) {
-        emit(ContinueWithGoogleErrorState(failure.message));
+        if (failure is CancelledByUserFailure) {
+          // User aborted/cancelled: quietly stop loading and reset to initial state
+          emit(AuthInitial());
+          return;
+        }
+        emit(ContinueWithGoogleErrorState(failure.toLocalizedMessage()));
       },
       (user) {
         _userSessionManager.updateUser(user);
@@ -91,10 +116,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(LogoutLoadingState());
 
     var result = await _repository.logout();
-    result.fold((failure) => emit(LogoutErrorState(failure.message)), (_) {
-      _userSessionManager.clearSession();
-      emit(UserUnauthenticatedState());
-    });
+    result.fold(
+      (failure) => emit(LogoutErrorState(failure.toLocalizedMessage())),
+      (_) {
+        _userSessionManager.clearSession();
+        emit(UserUnauthenticatedState());
+      },
+    );
   }
 
   Future<void> _onResetPasswordRequested(
@@ -107,7 +135,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) {
-        emit(ResetUSerPasswordErrorState(failure.message));
+        emit(ResetUSerPasswordErrorState(failure.toLocalizedMessage()));
       },
       (_) {
         emit(ResetUserPasswordSuccessState());
@@ -115,9 +143,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
+  void _onSessionClearedRequested(
+    SessionClearedRequested event,
+    Emitter<AuthState> emit,
+  ) {
+    if (state is! UserUnauthenticatedState) {
+      emit(UserUnauthenticatedState());
+    }
+  }
+
   @override
   Future<void> close() {
-    _userSessionManager.dispose();
+    _authStateSubscription?.cancel();
     return super.close();
   }
 }

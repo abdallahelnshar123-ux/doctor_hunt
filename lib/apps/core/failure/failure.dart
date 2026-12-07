@@ -33,10 +33,48 @@ class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure(super.message);
 }
 
-class UnexpectedFailure extends Failure {
-  const UnexpectedFailure(super.message);
+class PermissionDeniedFailure extends Failure {
+  const PermissionDeniedFailure([super.message = 'permission_denied']);
+}
+
+class PhotoPermissionDeniedFailure extends Failure {
+  const PhotoPermissionDeniedFailure([
+    super.message = 'photo_permission_required',
+  ]);
 }
 
 class CancelledByUserFailure extends Failure {
   const CancelledByUserFailure() : super('cancelled_by_user');
+}
+
+class InvalidCredentialsFailure extends Failure {
+  const InvalidCredentialsFailure([super.message = 'invalid_credentials']);
+}
+
+class EmailAlreadyInUseFailure extends Failure {
+  const EmailAlreadyInUseFailure([super.message = 'email_already_in_use']);
+}
+
+class WeakPasswordFailure extends Failure {
+  const WeakPasswordFailure([super.message = 'weak_password']);
+}
+
+class TooManyRequestsFailure extends Failure {
+  const TooManyRequestsFailure([super.message = 'too_many_requests']);
+}
+
+class NotFoundFailure extends Failure {
+  const NotFoundFailure([super.message = 'not_found']);
+}
+
+class AlreadyExistsFailure extends Failure {
+  const AlreadyExistsFailure([super.message = 'already_exists']);
+}
+
+class SlotAlreadyBookedFailure extends Failure {
+  const SlotAlreadyBookedFailure([super.message = 'slot_already_booked']);
+}
+
+class UnexpectedFailure extends Failure {
+  const UnexpectedFailure(super.message);
 }

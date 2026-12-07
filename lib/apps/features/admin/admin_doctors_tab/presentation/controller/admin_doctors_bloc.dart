@@ -1,15 +1,19 @@
-import 'package:doctor_hunt/apps/core/data/doctor/repo/doctor_repository.dart';
-import 'package:doctor_hunt/apps/core/data/models/doctor/doctor.dart';
+import 'package:doctor_hunt/apps/core/extensions/failure_extension.dart';
+import 'package:doctor_hunt/apps/core/failure/failure.dart';
+import 'package:doctor_hunt/apps/core/utils/arabic_search_utils.dart';
+import 'package:doctor_hunt/apps/features/common/auth/domain/entity/user/doctor.dart';
+import 'package:doctor_hunt/apps/features/common/specialties/data/models/specialty_model.dart';
+import 'package:doctor_hunt/apps/features/doctor/domain/repository/doctor_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:rxdart/rxdart.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'admin_doctors_event.dart';
 part 'admin_doctors_state.dart';
 
 EventTransformer<T> debounce<T>(Duration duration) {
-  return (events, mapper) => events.debounceTime(duration).flatMap(mapper);
+  return (events, mapper) => events.debounce(duration).switchMap(mapper);
 }
 
 @injectable
@@ -31,23 +35,29 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
   ) async {
     emit(AdminDoctorsLoading());
     await emit.forEach(
-      _doctorRepository.getDoctors(adminId: event.adminId),
+      _doctorRepository.getDoctorsForAdmin(),
       onData: (result) => result.fold(
-        (failure) => AdminDoctorsError(failure.message),
+        (failure) => AdminDoctorsError(failure.toLocalizedMessage()),
         (doctorsList) {
-          int activeCount = 0;
-          final Map<Specialty, int> counts = {};
+          int enabledCount = 0;
+          final Map<String, ({SpecialtyModel specialty, int count})> countsById =
+              {};
 
           for (var doctor in doctorsList) {
-            if (doctor.active) {
-              activeCount++;
+            if (!doctor.disabled) {
+              enabledCount++;
             }
-            final specialtyName = doctor.specialty;
-            counts[specialtyName] = (counts[specialtyName] ?? 0) + 1;
+            final specialty = doctor.specialty;
+            final existing = countsById[specialty.id];
+            countsById[specialty.id] = (
+              specialty: existing?.specialty ?? specialty,
+              count: (existing?.count ?? 0) + 1,
+            );
           }
 
-          final List<Map<Specialty, int>> specialtyCounts = counts.entries
-              .map((e) => {e.key: e.value})
+          final List<Map<SpecialtyModel, int>> specialtyCounts = countsById
+              .values
+              .map((entry) => {entry.specialty: entry.count})
               .toList();
 
           // Maintain the existing filter and search state if currently in success state
@@ -57,22 +67,28 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
               doctorsList,
               currentState.selectedSpecialty,
             );
+            final updatedSearchDoctors = currentState.searchQuery.trim().isEmpty
+                ? doctorsList
+                : _filterBySearchQuery(doctorsList, currentState.searchQuery);
             return currentState.copyWith(
               allDoctors: doctorsList,
               specialtyCounts: specialtyCounts,
-              activeDoctorsCount: activeCount,
+              activeDoctorsCount: enabledCount,
               filteredDoctors: updatedFilteredDoctors,
+              searchDoctors: updatedSearchDoctors,
             );
           }
 
           return AdminDoctorsSuccess(
             allDoctors: doctorsList,
             specialtyCounts: specialtyCounts,
-            activeDoctorsCount: activeCount,
+            activeDoctorsCount: enabledCount,
           );
         },
       ),
-      onError: (error, stackTrace) => AdminDoctorsError(error.toString()),
+      onError: (error, stackTrace) => AdminDoctorsError(
+        UnexpectedFailure(error.toString()).toLocalizedMessage(),
+      ),
     );
   }
 
@@ -82,7 +98,9 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
   ) async {
     final currentState = state;
     if (currentState is AdminDoctorsSuccess) {
-      if (event.selectedSpecialty == currentState.selectedSpecialty) return;
+      if (event.selectedSpecialty?.id == currentState.selectedSpecialty?.id) {
+        return;
+      }
 
       final updatedFilteredDoctors = _applyFilterAndSearch(
         currentState.allDoctors,
@@ -118,11 +136,7 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
         return;
       }
 
-      final searchDoctors = allDoctors.where((doctor) {
-        final lowerQuery = event.query.toLowerCase();
-        return doctor.name.toLowerCase().contains(lowerQuery) ||
-            doctor.specialty.name.toLowerCase().contains(lowerQuery);
-      }).toList();
+      final searchDoctors = _filterBySearchQuery(allDoctors, event.query);
 
       emit(
         currentState.copyWith(
@@ -133,17 +147,27 @@ class AdminDoctorsBloc extends Bloc<AdminDoctorsEvent, AdminDoctorsState> {
     }
   }
 
-  List<Doctor>? _applyFilterAndSearch(
-    List<Doctor> allDoctors,
-    Specialty? specialty,
+  List<DoctorEntity> _applyFilterAndSearch(
+    List<DoctorEntity> allDoctors,
+    SpecialtyModel? specialty,
   ) {
-    if (specialty == null) return null;
+    if (specialty == null) return const [];
 
     return allDoctors.where((doctor) {
-      bool matchesSpecialty = true;
-      matchesSpecialty = doctor.specialty == specialty;
+      return doctor.specialty.id == specialty.id;
+    }).toList();
+  }
 
-      return matchesSpecialty;
+  List<DoctorEntity> _filterBySearchQuery(
+    List<DoctorEntity> doctors,
+    String query,
+  ) {
+    if (query.trim().isEmpty) return doctors;
+    return doctors.where((doctor) {
+      return SearchUtils.matches(doctor.name, query) ||
+          SearchUtils.matches(doctor.specialty.localizedName(), query) ||
+          SearchUtils.matches(doctor.specialty.en, query) ||
+          SearchUtils.matches(doctor.specialty.ar, query);
     }).toList();
   }
 }

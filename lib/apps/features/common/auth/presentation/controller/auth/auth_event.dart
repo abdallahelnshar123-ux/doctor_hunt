@@ -1,4 +1,4 @@
-import '../../../data/models/user/my_user.dart';
+import '../../../domain/entity/user/user_roles.dart';
 
 abstract class AuthEvent {}
 
@@ -31,6 +31,8 @@ class RegisterRequested extends AuthEvent {
 class ContinueWithGoogleRequested extends AuthEvent {}
 
 class LogoutRequested extends AuthEvent {}
+
+class SessionClearedRequested extends AuthEvent {}
 
 class ResetPasswordRequested extends AuthEvent {
   final String email;

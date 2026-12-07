@@ -1,3 +1,4 @@
+
 import 'package:doctor_hunt/apps/core/theme/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/favorite_button_widget.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/custom_elevated_button.dart';
@@ -6,12 +7,13 @@ import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../core/data/models/doctor/doctor.dart';
+import '../../../../../features/common/auth/domain/entity/user/doctor.dart';
+@Deprecated("remove this file")
 
 class DoctorCard extends StatelessWidget {
   const DoctorCard({super.key, this.doctor});
 
-  final Doctor? doctor;
+  final DoctorEntity? doctor;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +82,7 @@ class DoctorCard extends StatelessWidget {
       backgroundColor: AppColors.brandPrimary,
       onPressed: () {},
       child: Text(
-        t.doctorDetails.bookNow,
+        t.features.patient.doctorDetailsScreen.bookNow,
         style: context.medium11.bgPrimary.rubik,
       ),
     ),
@@ -91,7 +93,7 @@ class DoctorCard extends StatelessWidget {
       flex: 3,
       child: Text.rich(
         TextSpan(
-          text: '${t.doctorDetails.nextAvailable}\n',
+          text: '${t.features.patient.doctorDetailsScreen.nextAvailable}\n',
           style: context.medium12.brandPrimary.rubik,
           children: [
             TextSpan(
@@ -99,7 +101,8 @@ class DoctorCard extends StatelessWidget {
               style: context.medium12.textSecondary.rubik,
             ),
             TextSpan(
-              text: ' ${t.common.am} ${t.doctorDetails.tomorrow}',
+              text:
+                  ' ${t.core.common.am} ${t.features.patient.doctorDetailsScreen.tomorrow}',
               style: context.light12.textSecondary.rubik,
             ),
           ],
@@ -118,16 +121,18 @@ class DoctorCard extends StatelessWidget {
           FittedBox(
             fit: .scaleDown,
             child: Text(
-              doctor?.name ?? t.doctorDetails.doctorName,
+              doctor?.name ??
+                  t.features.patient.doctorDetailsScreen.doctorName,
               style: context.medium16.textTertiary.rubik,
             ),
           ),
           Text(
-            doctor?.specialty.name ?? t.doctorDetails.toothDentist,
+            doctor?.specialty.localizedName() ??
+                t.features.patient.doctorDetailsScreen.toothDentist,
             style: context.regular11.brandPrimary.rubik,
           ),
           Text(
-            t.doctorDetails.experience(Years: '7'),
+            t.features.patient.doctorDetailsScreen.experience(Years: '7'),
             style: context.light11.textSecondary.rubik,
           ),
           SizedBox(height: 5),
@@ -139,7 +144,9 @@ class DoctorCard extends StatelessWidget {
             children: [
               _patientStoriesWidget(text: '87%', context: context),
               _patientStoriesWidget(
-                text: t.doctorDetails.patientStories(Count: '69'),
+                text: t.features.patient.doctorDetailsScreen.patientStories(
+                  Count: '69',
+                ),
                 context: context,
               ),
             ],

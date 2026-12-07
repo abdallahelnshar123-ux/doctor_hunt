@@ -30,6 +30,7 @@ class $AppAssetsGenIcons {
   final SvgGenImage medicalIcon = const SvgGenImage('assets/icons/medical_icon.svg');
   final SvgGenImage patientIcon = const SvgGenImage('assets/icons/patient_icon.svg');
   final SvgGenImage sDollarIcon = const SvgGenImage('assets/icons/s_dollar_icon.svg');
+  final SvgGenImage scheduleIcon = const SvgGenImage('assets/icons/schedule_icon.svg');
   final SvgGenImage settingsIcon = const SvgGenImage('assets/icons/settings_icon.svg');
   final SvgGenImage starIcon = const SvgGenImage('assets/icons/star_icon.svg');
   final SvgGenImage starIconRated = const SvgGenImage('assets/icons/star_icon_rated.svg');
@@ -41,10 +42,6 @@ class $AppAssetsGenImages {
   const $AppAssetsGenImages();
 
   final AssetGenImage appIcon = const AssetGenImage('assets/images/app_icon.png');
-  final AssetGenImage categoryImage1 = const AssetGenImage('assets/images/category_image1.png');
-  final AssetGenImage categoryImage2 = const AssetGenImage('assets/images/category_image2.png');
-  final AssetGenImage categoryImage3 = const AssetGenImage('assets/images/category_image3.png');
-  final AssetGenImage categoryImage4 = const AssetGenImage('assets/images/category_image4.png');
   final AssetGenImage fallbackUserImage = const AssetGenImage('assets/images/fallback_user_image.png');
   final AssetGenImage forgotPasswordImage = const AssetGenImage('assets/images/forgot_password_image.png');
   final AssetGenImage noDoctorsFoundImage = const AssetGenImage('assets/images/no_doctors_found_image.png');
@@ -60,7 +57,8 @@ class $AppAssetsGenImages {
 class $AppAssetsGenLottie {
   const $AppAssetsGenLottie();
 
-  final LottieGenImage emptyState = const LottieGenImage('assets/lottie/empty_state.lottie');
+  final LottieGenImage emptyState = const LottieGenImage('assets/lottie/empty_state.json');
+  final LottieGenImage successCheck = const LottieGenImage('assets/lottie/success_check.json');
 }
 
 class $AppAssetsGenFonts {
