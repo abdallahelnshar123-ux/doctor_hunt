@@ -2,6 +2,7 @@
 
 > A production-grade medical appointment booking, schedule management, and clinic discovery platform.  
 > Designed to connect patients, doctors, and administrators seamlessly.
+<img width="2752" height="1536" alt="doctor_hunt_banner" src="https://github.com/user-attachments/assets/7a21e956-12fa-4047-b942-67b3ac888c49" />
 
 ---
 
