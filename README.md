@@ -10,13 +10,13 @@
 See the app in action — exploring the patient booking flow, doctor workflow, and admin management dashboard:
 
 ### 👨‍⚕️ Admin Role
-https://github.com/user-attachments/assets/1af8687e-884f-494a-995e-b343d22bfe6a
+https://github.com/user-attachments/assets/e32f80ce-9f0c-4efa-8d33-7d26984e3ccf
 
 ### 🏥 Patient Role
-https://github.com/user-attachments/assets/83efb216-c7c8-4b1b-919d-7c6963a85086
+https://github.com/user-attachments/assets/c4f8b86a-c427-4748-9c5d-7b4e003de204
 
 ### 🩺 Doctor Role
-https://github.com/user-attachments/assets/705fe2af-fa0b-48e3-99e0-5fbcea0f1e5f
+https://github.com/user-attachments/assets/e30dd4db-60c7-462e-88f7-23147fbafa90
 
 ---
 
